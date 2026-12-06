@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pocket Design Studio — Beyond the Wall | لعبة التصميم التشاركي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #126761;
+      --teal-dark: #0C4B47;
+      --teal-soft: #E3F0EC;
+      --bg: #F6F5F0;
+      --ink: #1B2A34;
+      --card-blue: #E9EEF4;
+      --card-mint: #E3F0EC;
+      --card-sand: #F2E9D8;
+      --accent-orange: #DF8B3B;
+      --accent-terra: #C8633B;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .board-container {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .piece-token {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow 0.15s ease, transform 0.1s ease;
+    }
+    .piece-token.selected {
+      box-shadow: 0 0 0 3px #126761, 0 8px 18px rgba(18,103,97,0.28);
+      z-index: 30;
+    }
+    .sketch-canvas {
+      touch-action: none;
+    }
+    .step-pill {
+      transition: all 0.2s ease;
+    }
+    .concept-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .concept-card:active {
+      transform: scale(0.985);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- Top Accent Bar (Matches PPTX Teal Spine) -->
+  <div class="fixed top-0 inset-x-0 h-1.5 bg-[#126761] z-50"></div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-1.5 z-40 bg-[#F6F5F0]/95 backdrop-blur border-b border-stone-200/80">
+    <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#126761] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <path d="M3 17.5A3.5 3.5 0 0 1 6.5 14H10v3.5A3.5 3.5 0 0 1 6.5 21H3v-3.5Z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-[#1B2A34] truncate leading-tight" data-i18n="appTitle">استوديو الجيب التشاركي</h1>
+          <p class="text-[11px] text-[#126761] font-semibold truncate" data-i18n="appSubtitle">ما وراء السور · فنون جميلة الزمالك</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Session Timer Pill -->
+        <button id="timerBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-stone-200 text-xs font-bold text-[#1B2A34] shadow-sm active:scale-95 transition" title="Timer">
+          <span id="timerDot" class="w-2 h-2 rounded-full bg-stone-300"></span>
+          <span id="timerText" class="tabular-nums">00:00</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="soundBtn" type="button" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-[#1B2A34] shadow-sm active:scale-95 transition" aria-label="Toggle sound">
+          <span id="soundIcon" class="text-sm">🔊</span>
+        </button>
+
+        <!-- Language Toggle -->
+        <button id="langBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-[#126761] text-white text-xs font-bold shadow-sm active:scale-95 transition">
+          EN
+        </button>
+      </div>
+    </div>
+
+    <!-- 6-Step Progress Bar -->
+    <div class="max-w-3xl mx-auto px-2 pb-2 overflow-x-auto no-scrollbar">
+      <div id="stepTabs" class="flex items-center gap-1.5 min-w-max px-1"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-3 pt-3">
+    <!-- Subtle Facilitator Role Banner -->
+    <div id="roleTipBar" class="mb-3 rounded-2xl bg-[#E3F0EC] border border-[#126761]/20 px-3.5 py-2.5 flex items-start justify-between gap-2 text-xs text-[#0C4B47]">
+      <div class="flex items-start gap-2">
+        <span class="text-base leading-none mt-0.5">🎯</span>
+        <p id="roleTipText" class="leading-relaxed font-medium"></p>
+      </div>
+      <button id="dismissTipBtn" type="button" class="text-[#126761]/70 hover:text-[#126761] font-bold text-sm px-1 shrink-0" aria-label="Close">✕</button>
+    </div>
+
+    <!-- STEP 1: PREPARE -->
+    <section id="step-1" class="step-section space-y-3.5">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#E9EEF4] text-[#126761]" data-i18n="s1Badge">الخطوة 1 · الطالب (قبل الجلسة)</span>
+            <h2 class="text-lg font-extrabold mt-1" data-i18n="s1Title">تجهيز لوحة اللعب والموقع</h2>
+          </div>
+          <span class="text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full" id="savedCountBadge">0</span>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-600 mb-4 leading-relaxed" data-i18n="s1Desc">
+          جهّز بيانات النقطة والمشارك بكود مجهول، واختار المخطط الأساسي (أو ارفع صورة مخططك) ثم سلّم الموبايل للمشارك ليبدأ اللعب.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" data-i18n="spotLabel">الموقع / النقطة (Spot)</label>
+            <input id="spotNameInput" type="text" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-[#126761] focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" data-i18n="codeLabel">كود المشارك المجهول (Anonymous Code)</label>
+            <div class="flex gap-2">
+              <input id="participantCodeInput" type="text" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm font-bold text-[#126761] focus:outline-none focus:border-[#126761] focus:bg-white" />
+              <button id="nextCodeBtn" type="button" class="px-3 rounded-xl bg-stone-100 border border-stone-200 text-xs font-bold hover:bg-stone-200 active:scale-95 transition shrink-0" data-i18n="autoBtn">تلقائي</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <label class="block text-xs font-bold text-stone-700 mb-1" data-i18n="roleLabel">صفة المشارك (اختياري)</label>
+          <div id="participantRoleChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Base Plan Selector -->
+        <div class="mt-4">
+          <label class="block text-xs font-bold text-stone-700 mb-2" data-i18n="planSelectLabel">اختر المخطط الأساسي للّعب:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-plan="edge" class="plan-choice-btn text-start rounded-2xl border-2 p-3 transition bg-white">
+              <div class="h-16 rounded-xl bg-[#F3E7D3] overflow-hidden mb-2 border border-stone-200 relative">
+                <div class="h-5 bg-[#E2EFEA] w-full"></div>
+                <div class="h-1.5 bg-[#6B756F] w-full relative"><div class="absolute right-4 top-0 h-1.5 w-6 bg-[#DF8B3B]"></div></div>
+                <div class="border-t-2 border-dashed border-[#2F6E9E] mt-3.5 mx-2"></div>
+                <div class="h-3.5 bg-[#B4BBC0] w-full absolute bottom-0"></div>
+              </div>
+              <div class="text-xs font-extrabold text-[#1B2A34]" data-i18n="planEdgeTitle">مخطط البوابة والسور</div>
+              <div class="text-[11px] text-stone-500" data-i18n="planEdgeSub">الكلية · السور · الرصيف · الشارع</div>
+            </button>
+
+            <button type="button" data-plan="campus" class="plan-choice-btn text-start rounded-2xl border-2 p-3 transition bg-white">
+              <div class="h-16 rounded-xl bg-[#F8F7F4] overflow-hidden mb-2 border border-stone-200 flex items-center justify-center">
+                <svg viewBox="0 0 120 70" class="w-full h-full">
+                  <rect x="18" y="8" width="28" height="20" rx="2" fill="#CBD2D9"/>
+                  <rect x="24" y="30" width="24" height="28" rx="2" fill="#F2E4CE"/>
+                  <rect x="14" y="36" width="8" height="18" rx="1" fill="#CBD2D9"/>
+                  <rect x="28" y="58" width="26" height="9" rx="2" fill="#CBD2D9"/>
+                  <line x1="60" y1="6" x2="72" y2="66" stroke="#2F6E9E" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <circle cx="67" cy="22" r="4" fill="#7BB29C"/>
+                  <circle cx="71" cy="38" r="4" fill="#7BB29C"/>
+                  <rect x="78" y="8" width="14" height="54" rx="2" fill="#E2E8F0"/>
+                </svg>
+              </div>
+              <div class="text-xs font-extrabold text-[#1B2A34]" data-i18n="planCampusTitle">مخطط فنون جميلة الزمالك</div>
+              <div class="text-[11px] text-stone-500" data-i18n="planCampusSub">الجهة الشرقية والمباني والشارع</div>
+            </button>
+
+            <label class="plan-choice-btn text-start rounded-2xl border-2 p-3 transition bg-white cursor-pointer flex flex-col justify-between" data-plan="custom">
+              <input id="customPlanUpload" type="file" accept="image/*" class="hidden" />
+              <div id="customPlanThumb" class="h-16 rounded-xl bg-stone-100 border border-dashed border-stone-300 mb-2 flex flex-col items-center justify-center text-stone-500 text-xs overflow-hidden">
+                <span class="text-lg">📷</span>
+                <span class="text-[10px] font-bold" data-i18n="uploadPlanHint">ارفع صورة مخطط</span>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-[#1B2A34]" data-i18n="planCustomTitle">مخطط مخصص (صورة)</div>
+                <div class="text-[11px] text-stone-500" data-i18n="planCustomSub">من كاميرا أو معرض الجوال</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Start CTA -->
+      <div class="bg-[#126761] text-white rounded-3xl p-4 shadow-md flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-extrabold" data-i18n="readyTitle">جاهز نبدأ الجلسة مع المشارك؟</div>
+          <div class="text-xs text-white/80 mt-0.5" data-i18n="readySub">المدة التقريبية: 10 دقائق · بدون قص ورق · تقدر تعدّل أي خطوة</div>
+        </div>
+        <button type="button" id="startGameBtn" class="px-4 py-2.5 rounded-2xl bg-white text-[#126761] font-extrabold text-sm shadow active:scale-95 transition shrink-0" data-i18n="startGameBtn">ابدأ اللعبة ←</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: IMAGINE -->
+    <section id="step-2" class="step-section hidden space-y-3.5">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F0EC] text-[#126761]" data-i18n="s2Badge">الخطوة 2 · التخيّل (2 دقيقة) · المشارك</span>
+          <span class="text-[11px] text-stone-400 font-bold" data-i18n="s2Hint">نقطة بداية مش إجابة إجبارية</span>
+        </div>
+        <h2 class="text-lg font-extrabold text-[#1B2A34]" data-i18n="s2Title">اختار فكرة، ادمج بينهم، أو اخترع فكرتك</h2>
+        <p class="text-xs sm:text-sm text-stone-600 mt-1 mb-3.5" data-i18n="s2Desc">
+          المشارك يقدر يضغط على بطاقة أو أكثر ليحدد هل يبقيها، يدمجها، أو يرفضها — والأهم: ليه؟
+        </p>
+
+        <!-- Concept Cards Grid (Matching Slides 1 & 2) -->
+        <div id="conceptCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+        <!-- Blank Card: My Own Idea -->
+        <div class="mt-3.5 rounded-2xl border-2 border-dashed border-[#126761]/40 bg-[#F9FBF9] p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <label for="ownIdeaInput" class="text-xs font-extrabold text-[#126761] flex items-center gap-1.5">
+              <span>✨</span>
+              <span data-i18n="ownIdeaTitle">بطاقة فارغة — "فكرتي الخاصة" (MY OWN IDEA)</span>
+            </label>
+            <button type="button" id="toggleOwnIdeaBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-full border transition"></button>
+          </div>
+          <textarea id="ownIdeaInput" rows="2" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#126761]" data-i18n-placeholder="ownIdeaPh"></textarea>
+        </div>
+
+        <!-- Why Question -->
+        <div class="mt-3.5">
+          <label for="conceptWhyInput" class="block text-xs font-extrabold text-[#1B2A34] mb-1.5" data-i18n="whyLabel">إيه اللي عجبك في الفكرة دي وليه؟ (What appeals to you, and why?)</label>
+          <div id="whyQuickChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <textarea id="conceptWhyInput" rows="2" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#126761] focus:bg-white" data-i18n-placeholder="whyPh"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: ORGANIZE (PLAYABLE DRAG & DROP GAME BOARD) -->
+    <section id="step-3" class="step-section hidden space-y-3">
+      <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-stone-200/70">
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F0EC] text-[#126761]" data-i18n="s3Badge">الخطوة 3 · التنظيم (3 دقائق) · المشارك</span>
+            <h2 class="text-base sm:text-lg font-extrabold mt-0.5" data-i18n="s3Title">حرّك القطع على المخطط (بدل القص واللصق)</h2>
+          </div>
+
+          <!-- Mode Switch: Move vs Sketch -->
+          <div class="flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200">
+            <button type="button" id="modePiecesBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-[#126761] text-white" data-i18n="modePieces">🧩 تحريك القطع</button>
+            <button type="button" id="modeDrawBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-stone-600" data-i18n="modeDraw">✏️ رسم باليد</button>
+          </div>
+        </div>
+
+        <!-- Pieces Tray (Shown in Pieces Mode) -->
+        <div id="piecesTrayWrap" class="mb-2.5">
+          <div class="text-[11px] text-stone-500 font-semibold mb-1.5" data-i18n="trayHint">اضغط على أي قطعة لإضافتها، ثم اسحبها بإصبعك للمكان المناسب على المخطط:</div>
+          <div id="piecesTray" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Drawing Toolbar (Shown in Draw Mode) -->
+        <div id="drawToolsWrap" class="hidden mb-2.5 flex items-center justify-between gap-2 flex-wrap bg-stone-50 rounded-2xl p-2 border border-stone-200">
+          <div class="flex items-center gap-1.5" id="drawColorSwatches"></div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="undoPlanDrawBtn" class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-xs font-bold active:scale-95" data-i18n="undoBtn">تراجع</button>
+            <button type="button" id="clearPlanDrawBtn" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 text-xs font-bold active:scale-95" data-i18n="clearDrawBtn">مسح الرسم</button>
+          </div>
+        </div>
+
+        <!-- Interactive Board -->
+        <div id="gameBoard" class="board-container relative w-full aspect-[16/11] sm:aspect-[16/10] rounded-2xl overflow-hidden border-2 border-[#126761]/25 bg-[#F3E7D3] shadow-inner">
+          <!-- Dynamic Base Plan Layer -->
+          <div id="basePlanLayer" class="absolute inset-0 pointer-events-none"></div>
+          <!-- Drawing Canvas Layer -->
+          <canvas id="planSketchCanvas" class="sketch-canvas absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <!-- Placed Pieces Layer -->
+          <div id="placedPiecesLayer" class="absolute inset-0"></div>
+        </div>
+
+        <!-- Selected Piece Control Bar -->
+        <div id="selectedPieceBar" class="hidden mt-2.5 rounded-2xl bg-[#1B2A34] text-white px-3 py-2 flex items-center justify-between gap-2 flex-wrap pop-in">
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <span id="selectedPieceIcon" class="text-base"></span>
+            <span id="selectedPieceName"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="pieceSmallerBtn" class="px-2 py-1 rounded-lg bg-white/15 text-xs font-bold active:scale-95">A-</button>
+            <button type="button" id="pieceLargerBtn" class="px-2 py-1 rounded-lg bg-white/15 text-xs font-bold active:scale-95">A+</button>
+            <button type="button" id="pieceRotateBtn" class="px-2 py-1 rounded-lg bg-white/15 text-xs font-bold active:scale-95">↻</button>
+            <button type="button" id="pieceDeleteBtn" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold active:scale-95" data-i18n="deleteBtn">حذف</button>
+          </div>
+        </div>
+
+        <!-- Quick Board Actions -->
+        <div class="mt-2.5 flex items-center justify-between text-[11px] text-stone-500">
+          <span id="pieceCountText" class="font-bold"></span>
+          <button type="button" id="clearBoardBtn" class="text-rose-600 font-bold hover:underline" data-i18n="clearPiecesBtn">إعادة تصفير القطع</button>
+        </div>
+
+        <!-- Near / Apart Question -->
+        <div class="mt-3 pt-3 border-t border-stone-100">
+          <label for="organizeNotesInput" class="block text-xs font-extrabold text-[#1B2A34] mb-1.5" data-i18n="nearApartLabel">إيه المفروض يكون قريب من بعض وإيه بعيد أو محمي؟ (Near / Apart / Linked / Protected)</label>
+          <div id="nearApartChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <textarea id="organizeNotesInput" rows="2" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#126761] focus:bg-white" data-i18n-placeholder="nearApartPh"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: SHAPE (WALL ELEVATION MIXER + GATES + MATERIALS) -->
+    <section id="step-4" class="step-section hidden space-y-3.5">
+      <!-- 4A: Interactive Wall & Visibility Mixer (Slide 3) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70">
+        <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F0EC] text-[#126761]" data-i18n="s4Badge">الخطوة 4 · التشكيل (3–4 دقائق) · المشارك</span>
+        <h2 class="text-lg font-extrabold mt-1" data-i18n="s4WallTitle">السور والرؤية (Wall + Visibility)</h2>
+        <p class="text-xs text-stone-600 mt-0.5 mb-3" data-i18n="s4WallDesc">اضغط على أي جزء من السور لتغييره (مصمت / مشكّل / شبكي / أخضر) — أو اختر نمطاً جاهزاً وامزج بينهم:</p>
+
+        <!-- Interactive 6-Bay Wall Elevation SVG -->
+        <div class="rounded-2xl border border-stone-200 bg-[#F7F6F2] p-2.5 mb-3">
+          <div class="text-[11px] font-bold text-[#126761] mb-1.5 flex items-center justify-between">
+            <span data-i18n="tapWallHint">👆 اضغط على أي باكيه في الواجهة لتغييرها</span>
+            <span id="wallMixSummary" class="text-stone-500"></span>
+          </div>
+          <div id="wallElevationBuilder" class="w-full"></div>
+        </div>
+
+        <!-- 3 Preset Wall Cards (Slide 3) -->
+        <div id="wallPresetsGrid" class="grid grid-cols-3 gap-2 mb-3"></div>
+
+        <input id="visibilityNoteInput" type="text" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#126761] focus:bg-white" data-i18n-placeholder="visibilityPh" />
+      </div>
+
+      <!-- 4B: Gate Experience & Form (Slide 4) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70">
+        <h3 class="text-base font-extrabold text-[#1B2A34]" data-i18n="s4GateTitle">تجربة البوابة والمدخل (Gates + Form)</h3>
+        <p class="text-xs text-stone-600 mt-0.5 mb-3" data-i18n="s4GateDesc">البوابة تجربة وصول وليست مجرد فتحة في سور — اختر أسلوب المدخل وعناصر الحافة:</p>
+
+        <div id="gateCardsGrid" class="grid grid-cols-3 gap-2 mb-3.5"></div>
+
+        <div class="mb-3.5">
+          <div class="text-xs font-bold text-stone-700 mb-1.5" data-i18n="edgeFormLabel">عناصر التشكيل والحافة (اختر واحد أو أكثر):</div>
+          <div id="edgeFormChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="mb-3.5">
+          <div class="text-xs font-bold text-stone-700 mb-1.5" data-i18n="materialsLabel">عينات الخامات المفضلة (Materials):</div>
+          <div id="materialsGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+        </div>
+
+        <textarea id="shapeWhyInput" rows="2" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#126761] focus:bg-white" data-i18n-placeholder="shapeWhyPh"></textarea>
+      </div>
+    </section>
+
+    <!-- STEP 5: REVIEW & PERSONAL DESIGN RECORD -->
+    <section id="step-5" class="step-section hidden space-y-3.5">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70">
+        <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F0EC] text-[#126761]" data-i18n="s5Badge">الخطوة 5 · المراجعة (2 دقيقة) · المشارك</span>
+        <h2 class="text-lg font-extrabold mt-1" data-i18n="s5Title">مراجعة القرار وسجل المشارك النهائي</h2>
+
+        <div class="space-y-3 mt-3">
+          <div>
+            <label for="whatMattersInput" class="block text-xs font-extrabold text-[#1B2A34] mb-1" data-i18n="mattersLabel">إيه أهم حاجة بالنسبالك في التصميم ده؟ (What matters most?)</label>
+            <input id="whatMattersInput" type="text" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#126761] focus:bg-white" data-i18n-placeholder="mattersPh" />
+          </div>
+
+          <div>
+            <label for="whatChangeInput" class="block text-xs font-extrabold text-[#1B2A34] mb-1" data-i18n="changeLabel">إيه اللي تحب تغيّره أو تضيفه؟ (What would you change?)</label>
+            <input id="whatChangeInput" type="text" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#126761] focus:bg-white" data-i18n-placeholder="changePh" />
+          </div>
+
+          <div>
+            <label for="limitsVoicesInput" class="block text-xs font-extrabold text-[#1B2A34] mb-1" data-i18n="limitsLabel">ملاحظات الملكية / آراء مخالفة (Limits + Other Voices)</label>
+            <input id="limitsVoicesInput" type="text" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#126761] focus:bg-white" data-i18n-placeholder="limitsPh" />
+          </div>
+        </div>
+
+        <!-- Mini Edge Sketch Pad (Required by Facilitator Guide Step 5) -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-extrabold text-[#1B2A34]" data-i18n="edgeSketchLabel">اسكتش سريع للحافة / الواجهة (اختياري — ارسم بإصبعك)</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="undoEdgeSketchBtn" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-stone-100 text-stone-700" data-i18n="undoBtn">تراجع</button>
+              <button type="button" id="clearEdgeSketchBtn" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-600" data-i18n="clearDrawBtn">مسح</button>
+            </div>
+          </div>
+          <div class="relative rounded-2xl border-2 border-dashed border-stone-300 bg-white overflow-hidden h-32">
+            <canvas id="edgeSketchCanvas" class="sketch-canvas w-full h-full"></canvas>
+            <div class="absolute bottom-1.5 left-2.5 text-[10px] text-stone-400 pointer-events-none" data-i18n="edgeSketchHint">قطاع أو واجهة صغيرة للسور والرصيف</div>
+          </div>
+        </div>
+
+        <!-- Consent Toggle -->
+        <label class="mt-4 flex items-start gap-2.5 p-3 rounded-2xl bg-[#F6F5F0] border border-stone-200 cursor-pointer">
+          <input id="consentCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#126761] rounded" />
+          <span class="text-xs font-semibold text-stone-700 leading-relaxed" data-i18n="consentText">
+            موافقة المشارك على توثيق وحفظ الملاحظات وصورة المخطط بشكل مجهول لأغراض الدراسة الأكاديمية فقط.
+          </span>
+        </label>
+      </div>
+
+      <!-- Live Personal Design Record Summary Card (Slide 6 Style) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-[#126761]/25">
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-stone-100">
+          <div>
+            <div class="text-[11px] font-bold text-[#126761] uppercase tracking-wide" data-i18n="recordHeader">سجل التصميم الشخصي · PERSONAL DESIGN RECORD</div>
+            <div id="recordMetaLine" class="text-xs text-stone-500 font-semibold mt-0.5"></div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#E3F0EC] text-[#126761] text-xs font-extrabold" id="recordCodePill">P-01</span>
+        </div>
+
+        <div id="recordSummaryBody" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+
+        <div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed" data-i18n="feasibilityNote">
+          تنبيه أكاديمي: أي تعديل مقترح في الأسوار أو البوابات أو المداخل الخاضعة للتحكم يتطلب لاحقاً دراسة جدوى قانونية وفنية ولا يعني موافقة ملكية.
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="saveSessionBtn" class="w-full py-3 px-4 rounded-2xl bg-[#126761] text-white font-extrabold text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+            <span>💾</span>
+            <span data-i18n="saveSessionBtn">حفظ جلسة المشارك للمقارنة</span>
+          </button>
+          <button type="button" id="downloadPngBtn" class="w-full py-3 px-4 rounded-2xl bg-[#1B2A34] text-white font-extrabold text-sm shadow active:scale-95 transition flex items-center justify-center gap-2">
+            <span>🖼️</span>
+            <span data-i18n="downloadPngBtn">تحميل بطاقة المخطط (صورة PNG)</span>
+          </button>
+        </div>
+        <button type="button" id="newParticipantBtn" class="mt-2.5 w-full py-2.5 px-4 rounded-2xl bg-stone-100 text-stone-700 font-bold text-xs hover:bg-stone-200 active:scale-95 transition" data-i18n="newParticipantBtn">
+          + بدء جلسة جديدة لمشارك آخر
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 6: COMPARE (AFTER VISITS — STUDENTS) -->
+    <section id="step-6" class="step-section hidden space-y-3.5">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E9EEF4] text-[#126761]" data-i18n="s6Badge">الخطوة 6 · المقارنة (بعد الزيارات) · الطالب</span>
+            <h2 class="text-lg font-extrabold mt-1" data-i18n="s6Title">مقارنة استجابات المشاركين</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="loadDemoBtn" class="px-3 py-1.5 rounded-xl bg-[#E3F0EC] text-[#126761] text-xs font-bold active:scale-95 transition" data-i18n="loadDemoBtn">إضافة مثال تجريبي</button>
+            <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold active:scale-95 transition" data-i18n="exportJsonBtn">تصدير JSON</button>
+          </div>
+        </div>
+        <p class="text-xs text-stone-600 mt-1" data-i18n="s6Desc">
+          احتفظ بكل رأي منفصلاً بدون إجبار على إجماع؛ استخرج الأنماط المتكررة والخلافات واربطها بالملاحظة الميدانية.
+        </p>
+
+        <!-- Pattern Analytics Bars -->
+        <div id="compareAnalytics" class="mt-4 space-y-3"></div>
+      </div>
+
+      <!-- Saved Participant Cards List -->
+      <div id="sessionsListWrap" class="space-y-2.5"></div>
+
+      <!-- Student Synthesis Notes (Facilitator Guide "After" Table) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70 space-y-3">
+        <h3 class="text-sm font-extrabold text-[#126761]" data-i18n="synthesisTitle">ملاحظات الطالب التحليلية (بعد المقارنة)</h3>
+        <div>
+          <label for="synthConflicts" class="block text-xs font-bold text-stone-700 mb-1" data-i18n="synthConflictsLabel">أبرز الخلافات بين المشاركين (Conflicts)</label>
+          <textarea id="synthConflicts" rows="2" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs focus:outline-none focus:border-[#126761] focus:bg-white"></textarea>
+        </div>
+        <div>
+          <label for="synthEvidence" class="block text-xs font-bold text-stone-700 mb-1" data-i18n="synthEvidenceLabel">الربط بالملاحظة وخرائط السلوك (Evidence Link)</label>
+          <textarea id="synthEvidence" rows="2" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs focus:outline-none focus:border-[#126761] focus:bg-white"></textarea>
+        </div>
+        <div>
+          <label for="synthFeasibility" class="block text-xs font-bold text-stone-700 mb-1" data-i18n="synthFeasibilityLabel">أسئلة الملكية والجدوى القانونية والفنية (Feasibility / Ownership)</label>
+          <textarea id="synthFeasibility" rows="2" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs focus:outline-none focus:border-[#126761] focus:bg-white"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px] text-stone-400" data-i18n="autoSavedNote">يتم الحفظ تلقائياً على جهازك</span>
+          <button type="button" id="clearAllSessionsBtn" class="text-xs font-bold text-rose-600 hover:underline" data-i18n="clearAllBtn">مسح كل الجلسات</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-stone-200 px-3 py-2.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <button type="button" id="prevStepBtn" class="px-4 py-2.5 rounded-2xl bg-stone-100 text-stone-700 font-bold text-xs sm:text-sm active:scale-95 transition disabled:opacity-40" data-i18n="prevBtn">السابق</button>
+      <div class="text-center">
+        <div id="bottomStepLabel" class="text-xs font-extrabold text-[#1B2A34]"></div>
+        <div id="bottomTimeHint" class="text-[10px] text-stone-500 font-semibold"></div>
+      </div>
+      <button type="button" id="nextStepBtn" class="px-5 py-2.5 rounded-2xl bg-[#126761] text-white font-extrabold text-xs sm:text-sm shadow active:scale-95 transition" data-i18n="nextBtn">التالي</button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#1B2A34] text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- In-Page Confirm Modal (No browser confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl pop-in">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-[#1B2A34]"></h3>
+      <p id="confirmBody" class="text-xs text-stone-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold" data-i18n="cancelBtn">إلغاء</button>
+        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold" data-i18n="confirmBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // I18N DICTIONARY (ARABIC DEFAULT + ENGLISH CLASS PRESENTATION MODE)
+    // =========================================================================
+    const I18N = {
+      ar: {
+        appTitle: 'استوديو الجيب التشاركي',
+        appSubtitle: 'ما وراء السور · فنون جميلة الزمالك',
+        s1Badge: 'الخطوة 1 · الطالب (قبل الجلسة)',
+        s1Title: 'تجهيز لوحة اللعب والموقع',
+        s1Desc: 'جهّز بيانات النقطة والمشارك بكود مجهول، واختار المخطط الأساسي (أو ارفع صورة مخططك) ثم سلّم الجوال للمشارك ليبدأ اللعب.',
+        spotLabel: 'الموقع / النقطة (Spot)',
+        codeLabel: 'كود المشارك المجهول (Anonymous Code)',
+        autoBtn: 'تلقائي',
+        roleLabel: 'صفة المشارك (اختياري)',
+        planSelectLabel: 'اختر المخطط الأساسي للّعب:',
+        planEdgeTitle: 'مخطط البوابة والسور',
+        planEdgeSub: 'الكلية · السور · الرصيف · الشارع',
+        planCampusTitle: 'مخطط فنون جميلة الزمالك',
+        planCampusSub: 'الجهة الشرقية والمباني والشارع',
+        planCustomTitle: 'مخطط مخصص (صورة)',
+        planCustomSub: 'من كاميرا أو معرض الجوال',
+        uploadPlanHint: 'ارفع صورة مخطط',
+        readyTitle: 'جاهز نبدأ الجلسة مع المشارك؟',
+        readySub: 'المدة التقريبية: 10 دقائق · بدون قص ورق · تقدر تعدّل أي خطوة',
+        startGameBtn: 'ابدأ اللعبة ←',
+        s2Badge: 'الخطوة 2 · التخيّل (2 دقيقة) · المشارك',
+        s2Hint: 'نقطة بداية مش إجابة إجبارية',
+        s2Title: 'اختار فكرة، ادمج بينهم، أو اخترع فكرتك',
+        s2Desc: 'اضغط على أي بطاقة لتختار (إبقاء / دمج / رفض) — والمهم تسأل المشارك: ليه؟',
+        ownIdeaTitle: 'بطاقة فارغة — "فكرتي الخاصة" (MY OWN IDEA)',
+        ownIdeaPh: 'اكتب فكرة المشارك الخاصة لو حب يقترح مكان مختلف تماماً...',
+        whyLabel: 'إيه اللي عجبك في الفكرة دي وليه؟ (What appeals to you, and why?)',
+        whyPh: 'اكتب سبب اختيار أو تعديل المشارك بكلماته...',
+        s3Badge: 'الخطوة 3 · التنظيم (3 دقائق) · المشارك',
+        s3Title: 'حرّك القطع على المخطط (بدل القص واللصق)',
+        modePieces: '🧩 تحريك القطع',
+        modeDraw: '✏️ رسم باليد',
+        trayHint: 'اضغط على أي قطعة لإضافتها، ثم اسحبها بإصبعك للمكان المناسب على المخطط:',
+        undoBtn: 'تراجع',
+        clearDrawBtn: 'مسح الرسم',
+        deleteBtn: 'حذف',
+        clearPiecesBtn: 'إعادة تصفير القطع',
+        nearApartLabel: 'إيه المفروض يكون قريب من بعض وإيه بعيد أو محمي؟ (Near / Apart)',
+        nearApartPh: 'مثال: الانتظار قريب من البوابة تحت الظل، والتجمع بعيد عن زحمة العربيات...',
+        s4Badge: 'الخطوة 4 · التشكيل (3–4 دقائق) · المشارك',
+        s4WallTitle: 'السور والرؤية (Wall + Visibility)',
+        s4WallDesc: 'اضغط على أي جزء في واجهة السور لتغييره (مصمت / مشكّل / شبكي / أخضر) — أو اختر نمطاً جاهزاً:',
+        tapWallHint: '👆 اضغط على أي جزء في السور لتغييره',
+        visibilityPh: 'إيه اللي المفروض يكون ظاهر (مرئي) وإيه اللي محتاج خصوصية؟',
+        s4GateTitle: 'تجربة البوابة والمدخل (Gates + Form)',
+        s4GateDesc: 'البوابة تجربة وصول وليست مجرد فتحة في سور — اختر أسلوب المدخل وعناصر الحافة:',
+        edgeFormLabel: 'عناصر التشكيل والحافة (اختر واحد أو أكثر):',
+        materialsLabel: 'عينات الخامات المفضلة (Materials):',
+        shapeWhyPh: 'سجّل أين ولماذا اختار المشارك هذا التشكيل والخامات...',
+        s5Badge: 'الخطوة 5 · المراجعة (2 دقيقة) · المشارك',
+        s5Title: 'مراجعة القرار وسجل المشارك النهائي',
+        mattersLabel: 'إيه أهم حاجة بالنسبالك في التصميم ده؟ (What matters most?)',
+        mattersPh: 'مثال: الظل والأمان عند عبور الشارع...',
+        changeLabel: 'إيه اللي تحب تغيّره أو تضيفه؟ (What would you change?)',
+        changePh: 'أي تعديل أخير يقترحه المشارك...',
+        limitsLabel: 'ملاحظات الملكية / آراء مخالفة (Limits + Other Voices)',
+        limitsPh: 'من عارض؟ أو ما الذي يحتاج تصريحاً من إدارة الكلية/الحي؟',
+        edgeSketchLabel: 'اسكتش سريع للحافة / الواجهة (اختياري — ارسم بإصبعك)',
+        edgeSketchHint: 'قطاع أو واجهة صغيرة للسور والرصيف',
+        consentText: 'موافقة المشارك على توثيق وحفظ الملاحظات وصورة المخطط بشكل مجهول لأغراض الدراسة الأكاديمية فقط.',
+        recordHeader: 'سجل التصميم الشخصي · PERSONAL DESIGN RECORD',
+        feasibilityNote: 'تنبيه أكاديمي: أي تعديل مقترح في الأسوار أو البوابات أو المداخل الخاضعة للتحكم يتطلب لاحقاً دراسة جدوى قانونية وفنية ولا يعني موافقة ملكية.',
+        saveSessionBtn: 'حفظ جلسة المشارك للمقارنة',
+        downloadPngBtn: 'تحميل بطاقة المخطط (صورة PNG)',
+        newParticipantBtn: '+ بدء جلسة جديدة لمشارك آخر',
+        s6Badge: 'الخطوة 6 · المقارنة (بعد الزيارات) · الطالب',
+        s6Title: 'مقارنة استجابات المشاركين',
+        loadDemoBtn: 'إضافة مثال تجريبي',
+        exportJsonBtn: 'تصدير JSON',
+        s6Desc: 'احتفظ بكل رأي منفصلاً بدون إجبار على إجماع؛ استخرج الأنماط المتكررة والخلافات واربطها بالملاحظة الميدانية.',
+        synthesisTitle: 'ملاحظات الطالب التحليلية (بعد المقارنة)',
+        synthConflictsLabel: 'أبرز الخلافات بين المشاركين (Conflicts)',
+        synthEvidenceLabel: 'الربط بالملاحظة وخرائط السلوك (Evidence Link)',
+        synthFeasibilityLabel: 'أسئلة الملكية والجدوى القانونية والفنية (Feasibility / Ownership)',
+        autoSavedNote: 'يتم الحفظ تلقائياً على جهازك',
+        clearAllBtn: 'مسح كل الجلسات',
+        prevBtn: 'السابق',
+        nextBtn: 'التالي',
+        cancelBtn: 'إلغاء',
+        confirmBtn: 'تأكيد',
+        keep: 'إبقاء',
+        remix: 'تعديل/دمج',
+        reject: 'رفض',
+        ownActive: 'مُفعّلة ✓',
+        ownInactive: 'تفعيل فكرتي',
+        piecesPlaced: (n) => `عدد القطع على المخطط: ${n}`,
+        sessionsCount: (n) => `${n} جلسات محفوظة`,
+        toastSaved: 'تم حفظ جلسة المشارك في صفحة المقارنة ✓',
+        toastPng: 'تم تجهيز وتحميل صورة بطاقة المخطط ✓',
+        toastNew: 'تم تجهيز جلسة جديدة لمشارك آخر',
+        toastDemo: 'تمت إضافة جلستين كمثال للمقارنة',
+        toastExport: 'تم تحميل ملف الجلسات (JSON) ✓',
+        toastUploaded: 'تم تحميل المخطط المخصص بنجاح ✓',
+        emptyCompare: 'لم يتم حفظ أي جلسات بعد. أكمل الخطوات واضغط "حفظ جلسة المشارك" في الخطوة 5، أو جرّب "إضافة مثال تجريبي".',
+        roleTips: [
+          'دور الطالب: جهّز اللوحة وسهّل التفاعل بدون فرض حلول أو اختيار الفكرة الأفضل نيابة عن المشارك.',
+          'التخيّل: اعرض البطاقات كنقطة بداية فقط — المشارك يقدر يختار أو يدمج أو يخترع فكرة جديدة.',
+          'التنظيم: دع المشارك يحرّك القطع بإصبعه على المخطط واسأله إيه المفروض يكون قريب وإيه بعيد.',
+          'التشكيل: العب مع المشارك في واجهة السور والبوابة والخامات وسجّل "أين ولماذا".',
+          'المراجعة: اسأل "إيه أهم حاجة؟" و"إيه تحب تغيّره؟" واحفظ سجل واحد لكل مشارك.',
+          'المقارنة: لا تفترض أن العينة الصغيرة تمثل المجتمع كله — قارن الآراء واربطها بالملاحظة الميدانية.'
+        ]
+      },
+      en: {
+        appTitle: 'Pocket Design Studio',
+        appSubtitle: 'Beyond the Wall · Fine Arts Zamalek',
+        s1Badge: 'Step 1 · Students (Before Visit)',
+        s1Title: 'Prepare Spot & Game Board',
+        s1Desc: 'Set the spot name and anonymous participant code, pick the base plan (or upload your own), then hand the phone to the participant.',
+        spotLabel: 'Spot / Location',
+        codeLabel: 'Anonymous Participant Code',
+        autoBtn: 'Auto',
+        roleLabel: 'Participant Role (Optional)',
+        planSelectLabel: 'Choose Base Plan for the Game:',
+        planEdgeTitle: 'Gate & Wall Edge Plan',
+        planEdgeSub: 'Faculty · Wall · Sidewalk · Road',
+        planCampusTitle: 'Fine Arts Zamalek Layout',
+        planCampusSub: 'East edge, buildings & road',
+        planCustomTitle: 'Custom Plan Photo',
+        planCustomSub: 'From camera or phone gallery',
+        uploadPlanHint: 'Upload plan photo',
+        readyTitle: 'Ready to start the participant session?',
+        readySub: 'Approx. 10 min · No paper cutting · Editable at any step',
+        startGameBtn: 'Start Game →',
+        s2Badge: 'Step 2 · Imagine (2 min) · Participant',
+        s2Hint: 'Starting points, not forced answers',
+        s2Title: 'Choose, Remix, or Invent a Place',
+        s2Desc: 'Tap any concept card to Keep, Remix, or Reject — and ask: "What appeals to you, and why?"',
+        ownIdeaTitle: 'BLANK CARD — "MY OWN IDEA"',
+        ownIdeaPh: 'Describe the participant’s own alternative place concept...',
+        whyLabel: 'What appeals to you, and why?',
+        whyPh: 'Record the participant’s exact reasoning...',
+        s3Badge: 'Step 3 · Organize (3 min) · Participant',
+        s3Title: 'Move Spatial Zones on the Plan',
+        modePieces: '🧩 Move Pieces',
+        modeDraw: '✏️ Sketch / Trace',
+        trayHint: 'Tap a game piece to add it, then drag it anywhere on the plan:',
+        undoBtn: 'Undo',
+        clearDrawBtn: 'Clear Ink',
+        deleteBtn: 'Delete',
+        clearPiecesBtn: 'Reset Pieces',
+        nearApartLabel: 'What should be near, apart, linked, or protected?',
+        nearApartPh: 'e.g., Shaded waiting near the gate, social seating away from road traffic...',
+        s4Badge: 'Step 4 · Shape (3–4 min) · Participant',
+        s4WallTitle: 'Wall + Visibility',
+        s4WallDesc: 'Tap each bay in the wall elevation to mix Solid, Articulated, Screened, or Green — or pick a preset:',
+        tapWallHint: '👆 Tap any wall bay to customize',
+        visibilityPh: 'What should be visible vs. private?',
+        s4GateTitle: 'Gates + Form',
+        s4GateDesc: 'A gate is an experience of arrival, not only a door in a wall — choose approach & edge form:',
+        edgeFormLabel: 'Edge Form Elements (select one or more):',
+        materialsLabel: 'Material Samples:',
+        shapeWhyPh: 'Record where and why the participant chose these wall/gate/material options...',
+        s5Badge: 'Step 5 · Review (2 min) · Participant',
+        s5Title: 'Review & Personal Design Record',
+        mattersLabel: 'What matters most?',
+        mattersPh: 'e.g., Shade, safety, and clear arrival experience...',
+        changeLabel: 'What would you change?',
+        changePh: 'Any final adjustments from the participant...',
+        limitsLabel: 'Limits + Other Voices',
+        limitsPh: 'Who disagreed? What needs formal permission?',
+        edgeSketchLabel: 'Small Edge Sketch (Optional — draw with finger)',
+        edgeSketchHint: 'Quick elevation or section of wall & sidewalk',
+        consentText: 'Participant gives permission to anonymously record remarks and plan image for academic study.',
+        recordHeader: 'PERSONAL DESIGN RECORD · A3 SUMMARY',
+        feasibilityNote: 'Academic note: Any changes to compound walls, gates, or controlled access require legal/technical feasibility checks at a later stage.',
+        saveSessionBtn: 'Save Participant Session',
+        downloadPngBtn: 'Download Plan Record (PNG)',
+        newParticipantBtn: '+ Start Next Participant Session',
+        s6Badge: 'Step 6 · Compare (After Visits) · Students',
+        s6Title: 'Compare Participant Responses',
+        loadDemoBtn: 'Load Demo Examples',
+        exportJsonBtn: 'Export JSON',
+        s6Desc: 'Keep different views separate — no forced consensus. Identify patterns, conflicts, and link to observed evidence.',
+        synthesisTitle: 'Student Synthesis Notes (After Visits)',
+        synthConflictsLabel: 'Key Conflicts / Disagreements',
+        synthEvidenceLabel: 'Evidence Link to Observation / Behavior Maps',
+        synthFeasibilityLabel: 'Feasibility & Ownership Questions',
+        autoSavedNote: 'Auto-saved locally on this device',
+        clearAllBtn: 'Clear All Sessions',
+        prevBtn: 'Back',
+        nextBtn: 'Next',
+        cancelBtn: 'Cancel',
+        confirmBtn: 'Confirm',
+        keep: 'Keep',
+        remix: 'Remix',
+        reject: 'Reject',
+        ownActive: 'Active ✓',
+        ownInactive: 'Use My Idea',
+        piecesPlaced: (n) => `Pieces on plan: ${n}`,
+        sessionsCount: (n) => `${n} saved`,
+        toastSaved: 'Participant session saved to Compare ✓',
+        toastPng: 'Plan Record PNG downloaded ✓',
+        toastNew: 'Ready for next participant',
+        toastDemo: 'Added 2 example sessions for comparison',
+        toastExport: 'Exported sessions JSON ✓',
+        toastUploaded: 'Custom plan photo loaded ✓',
+        emptyCompare: 'No saved sessions yet. Complete a session and tap "Save Participant Session" in Step 5, or load demo examples.',
+        roleTips: [
+          'Facilitator role: Prepare the board and facilitate without imposing solutions or picking the "best" concept.',
+          'Imagine: Show concepts as starting points only — participants can keep, remix, or invent their own.',
+          'Organize: Let the participant drag pieces on the plan and explain what should be near or apart.',
+          'Shape: Mix wall articulation, visibility, gate approach, and materials — record where and why.',
+          'Review: Ask "What would you change?" and "What matters most?" Keep one marked plan per person.',
+          'Compare: Never claim small samples represent the whole community; link patterns to observed evidence.'
+        ]
+      }
+    };
+
+    const STEPS = [
+      { id: 1, ar: '1. تحضير', en: '1. Prepare', timeAr: 'قبل الزيارة', timeEn: 'Before visit' },
+      { id: 2, ar: '2. تخيّل', en: '2. Imagine', timeAr: '2 دقيقة', timeEn: '2 min' },
+      { id: 3, ar: '3. تنظيم', en: '3. Organize', timeAr: '3 دقائق', timeEn: '3 min' },
+      { id: 4, ar: '4. تشكيل', en: '4. Shape', timeAr: '3–4 دقائق', timeEn: '3–4 min' },
+      { id: 5, ar: '5. مراجعة', en: '5. Review', timeAr: '2 دقيقة', timeEn: '2 min' },
+      { id: 6, ar: '6. مقارنة', en: '6. Compare', timeAr: 'بعد الزيارات', timeEn: 'After visits' }
+    ];
+
+    const ROLES = [
+      { id: 'student', ar: 'طالب/ة بالكلية', en: 'Student' },
+      { id: 'resident', ar: 'من سكان الزمالك', en: 'Resident' },
+      { id: 'passerby', ar: 'مارّ بالشارع', en: 'Passerby' },
+      { id: 'staff', ar: 'موظف / أمن', en: 'Staff / Security' },
+      { id: 'visitor', ar: 'زائر', en: 'Visitor' }
+    ];
+
+    const CONCEPTS = [
+      {
+        id: 'spine',
+        nameAr: 'مسار متصل (SPINE)',
+        nameEn: 'SPINE (Continuous Route)',
+        descAr: 'مسار واحد يربط البوابة الشرقية لفنون جميلة بالجانب الآخر من الشارع.',
+        descEn: 'One path links the east gate of Fine Arts to the other side of the road.',
+        bg: '#E9EEF4',
+        svg: `<svg viewBox="0 0 180 105" class="w-full h-24 rounded-xl bg-white border border-stone-200/80">
+          <rect x="8" y="8" width="164" height="24" fill="#E2EFEA"/>
+          <rect x="8" y="32" width="164" height="6" fill="#6B756F"/>
+          <rect x="76" y="32" width="28" height="6" fill="#DF8B3B"/>
+          <rect x="8" y="38" width="164" height="36" fill="#F3E7D3"/>
+          <rect x="24" y="42" width="132" height="10" rx="2" fill="#7BB29C"/>
+          <line x1="12" y1="58" x2="168" y2="58" stroke="#2F6E9E" stroke-width="2.5" stroke-dasharray="8 5"/>
+          <circle cx="44" cy="65" r="3" fill="#C8633B"/><line x1="44" y1="68" x2="44" y2="73" stroke="#C8633B" stroke-width="2.2"/>
+          <circle cx="90" cy="65" r="3" fill="#C8633B"/><line x1="90" y1="68" x2="90" y2="73" stroke="#C8633B" stroke-width="2.2"/>
+          <circle cx="136" cy="65" r="3" fill="#C8633B"/><line x1="136" y1="68" x2="136" y2="73" stroke="#C8633B" stroke-width="2.2"/>
+          <rect x="8" y="74" width="164" height="23" fill="#B4BBC0"/>
+        </svg>`
+      },
+      {
+        id: 'pockets',
+        nameAr: 'جيوب اجتماعية (POCKETS)',
+        nameEn: 'POCKETS (Social Pockets)',
+        descAr: 'جيوب صغيرة للتوقف والجلوس عند البوابة وعلى طول حافة السور الشرقي.',
+        descEn: 'Small social pockets sit at the gate, in the boundary, and along the east edge.',
+        bg: '#E3F0EC',
+        svg: `<svg viewBox="0 0 180 105" class="w-full h-24 rounded-xl bg-white border border-stone-200/80">
+          <rect x="8" y="8" width="164" height="24" fill="#E2EFEA"/>
+          <rect x="8" y="32" width="164" height="6" fill="#6B756F"/>
+          <rect x="76" y="32" width="28" height="6" fill="#DF8B3B"/>
+          <rect x="8" y="38" width="164" height="36" fill="#F3E7D3"/>
+          <rect x="34" y="40" width="32" height="17" rx="3" fill="#7BB29C"/>
+          <rect x="110" y="40" width="32" height="17" rx="3" fill="#7BB29C"/>
+          <line x1="12" y1="60" x2="168" y2="60" stroke="#2F6E9E" stroke-width="2.5" stroke-dasharray="8 5"/>
+          <circle cx="48" cy="48" r="3" fill="#C8633B"/><line x1="48" y1="51" x2="48" y2="56" stroke="#C8633B" stroke-width="2.2"/>
+          <circle cx="124" cy="48" r="3" fill="#C8633B"/><line x1="124" y1="51" x2="124" y2="56" stroke="#C8633B" stroke-width="2.2"/>
+          <rect x="8" y="74" width="164" height="23" fill="#B4BBC0"/>
+        </svg>`
+      },
+      {
+        id: 'hub',
+        nameAr: 'ساحة مدخل (THRESHOLD HUB)',
+        nameEn: 'THRESHOLD HUB (Entry Hub)',
+        descAr: 'البوابة الشرقية تتحول إلى ساحة مشتركة بين مبنى الإدارة والمباني القديمة.',
+        descEn: 'The east gate becomes one shared hub between the admin and old blocks.',
+        bg: '#F2E9D8',
+        svg: `<svg viewBox="0 0 180 105" class="w-full h-24 rounded-xl bg-white border border-stone-200/80">
+          <rect x="8" y="8" width="164" height="24" fill="#E2EFEA"/>
+          <rect x="8" y="32" width="164" height="6" fill="#6B756F"/>
+          <rect x="76" y="32" width="28" height="6" fill="#DF8B3B"/>
+          <rect x="8" y="38" width="164" height="36" fill="#F3E7D3"/>
+          <rect x="64" y="39" width="58" height="28" rx="4" fill="#7BB29C"/>
+          <line x1="12" y1="59" x2="168" y2="59" stroke="#2F6E9E" stroke-width="2.5" stroke-dasharray="8 5"/>
+          <circle cx="80" cy="48" r="2.8" fill="#C8633B"/><line x1="80" y1="51" x2="80" y2="55" stroke="#C8633B" stroke-width="2"/>
+          <circle cx="95" cy="52" r="2.8" fill="#C8633B"/><line x1="95" y1="55" x2="95" y2="59" stroke="#C8633B" stroke-width="2"/>
+          <circle cx="107" cy="49" r="2.8" fill="#C8633B"/><line x1="107" y1="52" x2="107" y2="56" stroke="#C8633B" stroke-width="2"/>
+          <rect x="8" y="74" width="164" height="23" fill="#B4BBC0"/>
+        </svg>`
+      }
+    ];
+
+    const ZONE_PIECES = [
+      { type: 'walking', icon: '🚶', ar: 'مشي', en: 'Walking', bg: '#2F6E9E', text: '#ffffff' },
+      { type: 'waiting', icon: '⏱️', ar: 'انتظار', en: 'Waiting', bg: '#DF8B3B', text: '#ffffff' },
+      { type: 'social', icon: '💬', ar: 'تجمع', en: 'Social', bg: '#C8633B', text: '#ffffff' },
+      { type: 'shade', icon: '🌳', ar: 'تظليل', en: 'Shade', bg: '#2D8A68', text: '#ffffff' },
+      { type: 'buffer', icon: '🌿', ar: 'عازل', en: 'Buffer', bg: '#659B5E', text: '#ffffff' },
+      { type: 'seating', icon: '🪑', ar: 'مقاعد', en: 'Seating', bg: '#7C5E44', text: '#ffffff' },
+      { type: 'gate', icon: '🚪', ar: 'بوابة', en: 'Gate', bg: '#1B2A34', text: '#ffffff' },
+      { type: 'art', icon: '🎨', ar: 'عرض فني', en: 'Art Display', bg: '#8B4F9E', text: '#ffffff' }
+    ];
+
+    const WALL_TYPES = ['solid', 'articulated', 'screened', 'green'];
+    const WALL_LABELS = {
+      solid: { ar: 'مصمت', en: 'Solid', color: '#647069' },
+      articulated: { ar: 'مشكّل', en: 'Articulated', color: '#C8633B' },
+      screened: { ar: 'شبكي', en: 'Screened', color: '#2F6E9E' },
+      green: { ar: 'أخضر', en: 'Green', color: '#3E8E6E' }
+    };
+
+    const GATES = [
+      { id: 'compact', ar: 'مدمج', en: 'COMPACT', descAr: 'مظلة خفيفة مباشرة أمام البوابة', descEn: 'Direct entry with light canopy' },
+      { id: 'recessed', ar: 'غاطس / مرتد', en: 'RECESSED', descAr: 'تراجع للداخل يخلق ساحة استقبال', descEn: 'Set back creating arrival pocket' },
+      { id: 'split', ar: 'منقسم', en: 'SPLIT APPROACH', descAr: 'فصل حركة الدخول والخروج أو المشاة', descEn: 'Two entry points / split flow' }
+    ];
+
+    const EDGE_FORMS = [
+      { id: 'canopy', ar: 'مظلة خطية (Linear Canopy)', en: 'Linear Canopy' },
+      { id: 'setback', ar: 'ارتداد متدرج (Stepped Setback)', en: 'Stepped Setback' },
+      { id: 'buffer', ar: 'حاجز نباتي (Planted Buffer)', en: 'Planted Buffer' }
+    ];
+
+    const MATERIALS = [
+      { id: 'stone', ar: 'حجر', en: 'Stone', color: '#E2D5BE', pattern: '🪨' },
+      { id: 'brick', ar: 'طوب', en: 'Brick', color: '#C66A4A', pattern: '🧱' },
+      { id: 'wood', ar: 'خشب', en: 'Wood', color: '#A9744F', pattern: '🪵' },
+      { id: 'metal', ar: 'معدن شبكي', en: 'Metal Screen', color: '#53626B', pattern: '▦' },
+      { id: 'concrete', ar: 'خرسانة', en: 'Concrete', color: '#B4BBC0', pattern: '⬜' },
+      { id: 'greenery', ar: 'نباتات', en: 'Greenery', color: '#529471', pattern: '🌿' }
+    ];
+
+    const WHY_CHIPS = {
+      ar: ['أكثر أماناً للمشاة', 'يوفر ظل وراحة', 'يحافظ على خصوصية الكلية', 'يشجع التجمع الطلابي', 'حركة أسهل وأوضح'],
+      en: ['Safer for pedestrians', 'Better shade & comfort', 'Preserves faculty privacy', 'Encourages social life', 'Clearer movement flow']
+    };
+
+    const NEAR_APART_CHIPS = {
+      ar: ['الانتظار قريب من البوابة', 'التجمع بعيد عن الشارع', 'عازل نباتي بين الرصيف والعربيات', 'الظل على طول مسار المشي'],
+      en: ['Waiting near gate', 'Social away from traffic', 'Planted buffer along road', 'Shade along walking route']
+    };
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const STORAGE_KEY = 'pocket_design_studio_v1';
+    let lang = 'ar';
+    let currentStep = 1;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Timer state
+    let timerRunning = false;
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    // Current working participant session
+    function createBlankSession(codeNum = 1) {
+      return {
+        id: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        spotName: 'Faculty of Fine Arts · East Gate',
+        participantCode: 'P-' + String(codeNum).padStart(2, '0'),
+        participantRole: '',
+        basePlan: 'edge', // 'edge' | 'campus' | 'custom'
+        customPlanDataUrl: null,
+        conceptDecisions: { spine: '', pockets: '', hub: '' }, // '' | 'keep' | 'remix' | 'reject'
+        ownIdeaActive: false,
+        ownIdeaText: '',
+        conceptWhy: '',
+        pieces: [], // { id, type, x(0..100), y(0..100), scale(0.8|1|1.25), rot(0..315) }
+        planStrokes: [], // [{ color, points: [{x,y}] }]
+        organizeNotes: '',
+        wallBays: ['solid', 'articulated', 'articulated', 'screened', 'screened', 'solid'],
+        wallPreset: 'articulated',
+        visibilityNote: '',
+        gateApproach: 'recessed',
+        edgeForms: ['canopy'],
+        materials: ['stone', 'greenery'],
+        shapeWhy: '',
+        whatMatters: '',
+        whatChange: '',
+        limitsVoices: '',
+        edgeStrokes: [],
+        consent: true,
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    let savedSessions = [];
+    let synthesisNotes = { conflicts: '', evidence: '', feasibility: '' };
+    let session = createBlankSession(1);
+
+    // Interactive board state
+    let boardMode = 'pieces'; // 'pieces' | 'draw'
+    let selectedPieceId = null;
+    let currentDrawColor = '#126761';
+    let activeDrag = null;
+
+    // =========================================================================
+    // PERSISTENCE (SAFE LOCALSTORAGE)
+    // =========================================================================
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.savedSessions)) savedSessions = parsed.savedSessions;
+        if (parsed.synthesisNotes) synthesisNotes = { ...synthesisNotes, ...parsed.synthesisNotes };
+        if (parsed.lang === 'en' || parsed.lang === 'ar') lang = parsed.lang;
+        session = createBlankSession(savedSessions.length + 1);
+      } catch (e) { /* ignore storage errors in restricted environments */ }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          savedSessions,
+          synthesisNotes,
+          lang
+        }));
+      } catch (e) { /* ignore */ }
+    }
+
+    // =========================================================================
+    // SYNTHESIZED WEB AUDIO EFFECTS (NO AUDIO FILES)
+    // =========================================================================
+    function playTone(freq = 440, duration = 0.07, type = 'sine', vol = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) { /* ignore audio error */ }
+    }
+
+    function playPlaceSfx() { playTone(520, 0.06, 'triangle', 0.09); }
+    function playTapSfx() { playTone(380, 0.045, 'sine', 0.06); }
+    function playSuccessSfx() {
+      playTone(523.25, 0.09, 'sine', 0.08);
+      setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 80);
+    }
+
+    // =========================================================================
+    // TOAST & CONFIRM MODAL
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, body, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmBody').textContent = body;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    // =========================================================================
+    // LANGUAGE & TRANSLATIONS
+    // =========================================================================
+    function t(key) {
+      return I18N[lang][key] || key;
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[lang][k] && typeof I18N[lang][k] === 'string') {
+          el.textContent = I18N[lang][k];
+        }
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (I18N[lang][k]) el.setAttribute('placeholder', I18N[lang][k]);
+      });
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // NAVIGATION & STEPS
+    // =========================================================================
+    function goToStep(stepNum) {
+      currentStep = Math.max(1, Math.min(6, stepNum));
+      document.querySelectorAll('.step-section').forEach((sec, idx) => {
+        sec.classList.toggle('hidden', idx + 1 !== currentStep);
+      });
+      renderStepTabs();
+      updateBottomNav();
+      updateRoleTip();
+
+      if (currentStep === 3) {
+        requestAnimationFrame(() => {
+          resizePlanCanvas();
+          renderPlacedPieces();
+        });
+      }
+      if (currentStep === 5) {
+        renderRecordSummary();
+        requestAnimationFrame(() => resizeEdgeCanvas());
+      }
+      if (currentStep === 6) {
+        renderCompareTab();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStepTabs() {
+      const wrap = document.getElementById('stepTabs');
+      wrap.innerHTML = STEPS.map(s => {
+        const active = s.id === currentStep;
+        const done = s.id < currentStep;
+        const label = lang === 'ar' ? s.ar : s.en;
+        const cls = active
+          ? 'bg-[#126761] text-white shadow-sm'
+          : done
+            ? 'bg-[#E3F0EC] text-[#0C4B47]'
+            : 'bg-white text-stone-600 border border-stone-200';
+        return `<button type="button" data-step="${s.id}" class="step-pill px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${cls}">${label}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('button[data-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          goToStep(Number(btn.dataset.step));
+        });
+      });
+    }
+
+    function updateBottomNav() {
+      const s = STEPS[currentStep - 1];
+      document.getElementById('bottomStepLabel').textContent = lang === 'ar' ? s.ar : s.en;
+      document.getElementById('bottomTimeHint').textContent = lang === 'ar' ? s.timeAr : s.timeEn;
+      document.getElementById('prevStepBtn').disabled = currentStep === 1;
+      const nextBtn = document.getElementById('nextStepBtn');
+      if (currentStep === 6) {
+        nextBtn.textContent = lang === 'ar' ? '+ جلسة جديدة' : '+ New Session';
+      } else {
+        nextBtn.textContent = t('nextBtn');
+      }
+    }
+
+    function updateRoleTip() {
+      document.getElementById('roleTipText').textContent = I18N[lang].roleTips[currentStep - 1];
+    }
+
+    // =========================================================================
+    // STEP 1: PREPARE RENDER
+    // =========================================================================
+    function renderStep1() {
+      document.getElementById('spotNameInput').value = session.spotName;
+      document.getElementById('participantCodeInput').value = session.participantCode;
+      document.getElementById('savedCountBadge').textContent = I18N[lang].sessionsCount(savedSessions.length);
+
+      // Role chips
+      const roleWrap = document.getElementById('participantRoleChips');
+      roleWrap.innerHTML = ROLES.map(r => {
+        const active = session.participantRole === r.id;
+        return `<button type="button" data-role="${r.id}" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-[#126761] text-white border-[#126761]' : 'bg-stone-50 text-stone-700 border-stone-200'}">${lang === 'ar' ? r.ar : r.en}</button>`;
+      }).join('');
+      roleWrap.querySelectorAll('button[data-role]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          session.participantRole = session.participantRole === btn.dataset.role ? '' : btn.dataset.role;
+          renderStep1();
+        });
+      });
+
+      // Base plan choice highlight
+      document.querySelectorAll('.plan-choice-btn').forEach(el => {
+        const isSel = el.dataset.plan === session.basePlan;
+        el.classList.toggle('border-[#126761]', isSel);
+        el.classList.toggle('ring-2', isSel);
+        el.classList.toggle('ring-[#126761]/20', isSel);
+        el.classList.toggle('border-stone-200', !isSel);
+      });
+
+      if (session.customPlanDataUrl) {
+        document.getElementById('customPlanThumb').innerHTML = `<img src="${session.customPlanDataUrl}" alt="Custom Plan" class="w-full h-full object-cover"/>`;
+      }
+    }
+
+    // =========================================================================
+    // STEP 2: IMAGINE (CONCEPT CARDS)
+    // =========================================================================
+    function renderStep2() {
+      const grid = document.getElementById('conceptCardsGrid');
+      grid.innerHTML = CONCEPTS.map(c => {
+        const dec = session.conceptDecisions[c.id];
+        const borderCls = dec === 'keep'
+          ? 'border-[#126761] ring-2 ring-[#126761]/25'
+          : dec === 'remix'
+            ? 'border-[#DF8B3B] ring-2 ring-[#DF8B3B]/25'
+            : dec === 'reject'
+              ? 'border-rose-300 opacity-75'
+              : 'border-transparent';
+        return `
+          <div class="concept-card rounded-2xl p-3 border-2 ${borderCls}" style="background:${c.bg}">
+            <div class="text-xs font-extrabold text-[#1B2A34] mb-1.5">${lang === 'ar' ? c.nameAr : c.nameEn}</div>
+            ${c.svg}
+            <p class="text-[11px] text-stone-700 mt-2 leading-relaxed min-h-[2.6rem]">${lang === 'ar' ? c.descAr : c.descEn}</p>
+            <div class="grid grid-cols-3 gap-1 mt-2.5">
+              ${['keep', 'remix', 'reject'].map(action => {
+                const isAct = dec === action;
+                let actCls = 'bg-white/80 text-stone-700 border-stone-200';
+                if (isAct && action === 'keep') actCls = 'bg-[#126761] text-white border-[#126761]';
+                if (isAct && action === 'remix') actCls = 'bg-[#DF8B3B] text-white border-[#DF8B3B]';
+                if (isAct && action === 'reject') actCls = 'bg-rose-600 text-white border-rose-600';
+                return `<button type="button" data-concept="${c.id}" data-action="${action}" class="py-1.5 rounded-xl text-[11px] font-bold border transition active:scale-95 ${actCls}">${t(action)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-concept]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playPlaceSfx();
+          const cid = btn.dataset.concept;
+          const act = btn.dataset.action;
+          session.conceptDecisions[cid] = session.conceptDecisions[cid] === act ? '' : act;
+          renderStep2();
+        });
+      });
+
+      const ownBtn = document.getElementById('toggleOwnIdeaBtn');
+      ownBtn.textContent = session.ownIdeaActive ? t('ownActive') : t('ownInactive');
+      ownBtn.className = session.ownIdeaActive
+        ? 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-[#126761] text-white border-[#126761]'
+        : 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-white text-[#126761] border-[#126761]/40';
+      document.getElementById('ownIdeaInput').value = session.ownIdeaText;
+      document.getElementById('conceptWhyInput').value = session.conceptWhy;
+
+      // Quick Why Chips
+      const whyWrap = document.getElementById('whyQuickChips');
+      whyWrap.innerHTML = WHY_CHIPS[lang].map(txt =>
+        `<button type="button" class="why-chip px-2.5 py-1 rounded-full bg-stone-100 hover:bg-[#E3F0EC] text-[11px] font-semibold text-stone-700 transition active:scale-95">+ ${txt}</button>`
+      ).join('');
+      whyWrap.querySelectorAll('.why-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          const phrase = btn.textContent.replace(/^\+\s*/, '');
+          session.conceptWhy = session.conceptWhy ? `${session.conceptWhy}، ${phrase}` : phrase;
+          document.getElementById('conceptWhyInput').value = session.conceptWhy;
+        });
+      });
+    }
+
+    // =========================================================================
+    // STEP 3: ORGANIZE (PLAYABLE DRAG & DROP GAME BOARD + FINGER SKETCH)
+    // =========================================================================
+    function renderBasePlan() {
+      const layer = document.getElementById('basePlanLayer');
+      if (session.basePlan === 'custom' && session.customPlanDataUrl) {
+        layer.innerHTML = `<img src="${session.customPlanDataUrl}" alt="Site Plan" class="w-full h-full object-contain bg-white"/>`;
+        return;
+      }
+      if (session.basePlan === 'campus') {
+        const lblFac = lang === 'ar' ? 'فنون جميلة' : 'Fine Arts';
+        const lblGate = lang === 'ar' ? 'البوابة الشرقية' : 'East Gate';
+        const lblRoad = lang === 'ar' ? 'الشارع' : 'Road';
+        layer.innerHTML = `
+          <svg viewBox="0 0 640 400" preserveAspectRatio="none" class="w-full h-full">
+            <rect width="640" height="400" fill="#FAF9F5"/>
+            <!-- Buildings (Slide 1 Zamalek Layout) -->
+            <path d="M90 30 L260 30 L250 110 L95 110 Z" fill="#CFD6DC"/>
+            <path d="M115 120 L255 120 L275 305 L140 315 Z" fill="#F2E4CE"/>
+            <path d="M55 125 L100 125 L105 235 L65 235 Z" fill="#CFD6DC"/>
+            <path d="M45 250 L95 250 L105 330 L55 335 Z" fill="#CFD6DC"/>
+            <path d="M125 325 L295 310 L310 365 L140 375 Z" fill="#CFD6DC"/>
+            <!-- East Boundary Wall -->
+            <line x1="335" y1="20" x2="405" y2="385" stroke="#6B756F" stroke-width="10"/>
+            <!-- East Gate Highlight -->
+            <line x1="358" y1="140" x2="369" y2="195" stroke="#DF8B3B" stroke-width="12"/>
+            <!-- Sidewalk & Dashed Pedestrian Line -->
+            <path d="M342 20 L435 20 L505 385 L412 385 Z" fill="#F3E7D3" opacity="0.75"/>
+            <line x1="382" y1="25" x2="452" y2="380" stroke="#2F6E9E" stroke-width="4" stroke-dasharray="14 10"/>
+            <!-- Road -->
+            <path d="M435 20 L605 20 L625 385 L505 385 Z" fill="#B4BBC0" opacity="0.85"/>
+            <!-- Existing Trees -->
+            <circle cx="315" cy="85" r="10" fill="#7BB29C" opacity="0.75"/>
+            <circle cx="330" cy="245" r="11" fill="#7BB29C" opacity="0.75"/>
+            <circle cx="348" cy="300" r="10" fill="#7BB29C" opacity="0.75"/>
+            <!-- Labels -->
+            <text x="180" y="215" text-anchor="middle" fill="#475569" font-size="16" font-weight="700">${lblFac}</text>
+            <text x="315" y="172" text-anchor="end" fill="#B45309" font-size="14" font-weight="800">${lblGate}</text>
+            <text x="545" y="210" text-anchor="middle" fill="#1E293B" font-size="16" font-weight="700">${lblRoad}</text>
+          </svg>
+        `;
+        return;
+      }
+      // Default: Edge Plan (Slides 5 & 6)
+      const lblFac = lang === 'ar' ? 'الكلية (Faculty)' : 'Faculty';
+      const lblGate = lang === 'ar' ? 'البوابة (Gate)' : 'Gate';
+      const lblSidewalk = lang === 'ar' ? 'الرصيف / مسار المشاة' : 'Sidewalk / Route';
+      const lblRoad = lang === 'ar' ? 'الشارع (Road)' : 'Road';
+      layer.innerHTML = `
+        <svg viewBox="0 0 640 400" preserveAspectRatio="none" class="w-full h-full">
+          <!-- Faculty Interior -->
+          <rect x="0" y="0" width="640" height="128" fill="#E2EFEA"/>
+          <text x="24" y="38" fill="#1B2A34" font-size="16" font-weight="800">${lblFac}</text>
+          <!-- Boundary Wall -->
+          <rect x="0" y="128" width="640" height="18" fill="#6B756F"/>
+          <!-- Gate -->
+          <rect x="370" y="125" width="110" height="24" rx="2" fill="#DF8B3B"/>
+          <text x="425" y="114" text-anchor="middle" fill="#9A4A0B" font-size="15" font-weight="800">${lblGate}</text>
+          <!-- Sidewalk / Edge Zone -->
+          <rect x="0" y="146" width="640" height="164" fill="#F3E7D3"/>
+          <!-- Dashed Pedestrian Axis -->
+          <line x1="16" y1="226" x2="624" y2="226" stroke="#2F6E9E" stroke-width="5" stroke-dasharray="18 12"/>
+          <text x="24" y="210" fill="#2F6E9E" font-size="12" font-weight="700" opacity="0.8">${lblSidewalk}</text>
+          <!-- Road -->
+          <rect x="0" y="310" width="640" height="90" fill="#B4BBC0"/>
+          <text x="24" y="348" fill="#1B2A34" font-size="16" font-weight="800">${lblRoad}</text>
+        </svg>
+      `;
+    }
+
+    function renderStep3() {
+      renderBasePlan();
+
+      // Pieces Tray
+      const tray = document.getElementById('piecesTray');
+      tray.innerHTML = ZONE_PIECES.map(p => `
+        <button type="button" data-add-piece="${p.type}" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-extrabold shadow-sm active:scale-95 transition border border-black/10" style="background:${p.bg};color:${p.text}">
+          <span class="text-sm">${p.icon}</span>
+          <span>${lang === 'ar' ? p.ar : p.en}</span>
+        </button>
+      `).join('');
+
+      tray.querySelectorAll('button[data-add-piece]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          addPieceToBoard(btn.dataset.addPiece);
+        });
+      });
+
+      // Draw Color Swatches
+      const colors = ['#126761', '#C8633B', '#2F6E9E', '#1B2A34', '#DF8B3B'];
+      const swWrap = document.getElementById('drawColorSwatches');
+      swWrap.innerHTML = colors.map(col => `
+        <button type="button" data-color="${col}" class="w-7 h-7 rounded-full border-2 transition ${currentDrawColor === col ? 'border-stone-900 scale-110' : 'border-white shadow-sm'}" style="background:${col}"></button>
+      `).join('');
+      swWrap.querySelectorAll('button[data-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          currentDrawColor = btn.dataset.color;
+          renderStep3();
+        });
+      });
+
+      // Near / Apart Chips
+      const naWrap = document.getElementById('nearApartChips');
+      naWrap.innerHTML = NEAR_APART_CHIPS[lang].map(txt =>
+        `<button type="button" class="na-chip px-2.5 py-1 rounded-full bg-stone-100 hover:bg-[#E3F0EC] text-[11px] font-semibold text-stone-700 active:scale-95">+ ${txt}</button>`
+      ).join('');
+      naWrap.querySelectorAll('.na-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          const phrase = btn.textContent.replace(/^\+\s*/, '');
+          session.organizeNotes = session.organizeNotes ? `${session.organizeNotes}، ${phrase}` : phrase;
+          document.getElementById('organizeNotesInput').value = session.organizeNotes;
+        });
+      });
+      document.getElementById('organizeNotesInput').value = session.organizeNotes;
+
+      updateBoardModeUI();
+      renderPlacedPieces();
+    }
+
+    function updateBoardModeUI() {
+      const isPieces = boardMode === 'pieces';
+      document.getElementById('modePiecesBtn').className = isPieces
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-[#126761] text-white'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-stone-600';
+      document.getElementById('modeDrawBtn').className = !isPieces
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-[#126761] text-white'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-stone-600';
+
+      document.getElementById('piecesTrayWrap').classList.toggle('hidden', !isPieces);
+      document.getElementById('drawToolsWrap').classList.toggle('hidden', isPieces);
+
+      const canvas = document.getElementById('planSketchCanvas');
+      canvas.style.pointerEvents = isPieces ? 'none' : 'auto';
+      document.getElementById('placedPiecesLayer').style.pointerEvents = isPieces ? 'auto' : 'none';
+      if (!isPieces) {
+        selectedPieceId = null;
+        updateSelectedPieceBar();
+      }
+    }
+
+    function addPieceToBoard(type) {
+      playPlaceSfx();
+      const offset = (session.pieces.length % 5) * 4;
+      const piece = {
+        id: 'pc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        type,
+        x: Math.min(82, Math.max(18, 42 + offset)),
+        y: Math.min(76, Math.max(24, 52 + (session.pieces.length % 3) * 5)),
+        scale: 1,
+        rot: 0
+      };
+      session.pieces.push(piece);
+      selectedPieceId = piece.id;
+      renderPlacedPieces();
+    }
+
+    function renderPlacedPieces() {
+      const layer = document.getElementById('placedPiecesLayer');
+      layer.innerHTML = session.pieces.map(pc => {
+        const meta = ZONE_PIECES.find(z => z.type === pc.type) || ZONE_PIECES[0];
+        const isSel = pc.id === selectedPieceId;
+        return `
+          <div data-piece-id="${pc.id}"
+               class="piece-token absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl font-extrabold text-[11px] sm:text-xs shadow-md cursor-grab active:cursor-grabbing flex items-center gap-1 whitespace-nowrap border border-white/60 ${isSel ? 'selected' : ''}"
+               style="left:${pc.x}%;top:${pc.y}%;background:${meta.bg};color:${meta.text};transform:translate(-50%,-50%) scale(${pc.scale}) rotate(${pc.rot}deg);">
+            <span>${meta.icon}</span>
+            <span>${lang === 'ar' ? meta.ar : meta.en}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('pieceCountText').textContent = I18N[lang].piecesPlaced(session.pieces.length);
+      updateSelectedPieceBar();
+    }
+
+    function updateSelectedPieceBar() {
+      const bar = document.getElementById('selectedPieceBar');
+      const pc = session.pieces.find(p => p.id === selectedPieceId);
+      if (!pc || boardMode !== 'pieces') {
+        bar.classList.add('hidden');
+        return;
+      }
+      const meta = ZONE_PIECES.find(z => z.type === pc.type) || ZONE_PIECES[0];
+      document.getElementById('selectedPieceIcon').textContent = meta.icon;
+      document.getElementById('selectedPieceName').textContent = lang === 'ar' ? meta.ar : meta.en;
+      bar.classList.remove('hidden');
+    }
+
+    // Pointer Dragging for Pieces (Smooth on Mobile Touch & Mouse)
+    function initBoardDragging() {
+      const board = document.getElementById('gameBoard');
+      const layer = document.getElementById('placedPiecesLayer');
+
+      layer.addEventListener('pointerdown', (e) => {
+        if (boardMode !== 'pieces') return;
+        const token = e.target.closest('[data-piece-id]');
+        if (!token) {
+          selectedPieceId = null;
+          renderPlacedPieces();
+          return;
+        }
+        e.preventDefault();
+        const pid = token.dataset.pieceId;
+        selectedPieceId = pid;
+        const pc = session.pieces.find(p => p.id === pid);
+        if (!pc) return;
+        token.setPointerCapture(e.pointerId);
+        const rect = board.getBoundingClientRect();
+        activeDrag = { id: pid, token, rect };
+        // Highlight without rebuilding DOM during drag
+        layer.querySelectorAll('.piece-token').forEach(el => el.classList.toggle('selected', el.dataset.pieceId === pid));
+        updateSelectedPieceBar();
+        playTapSfx();
+      });
+
+      layer.addEventListener('pointermove', (e) => {
+        if (!activeDrag) return;
+        e.preventDefault();
+        const pc = session.pieces.find(p => p.id === activeDrag.id);
+        if (!pc) return;
+        const rect = activeDrag.rect;
+        const nx = ((e.clientX - rect.left) / rect.width) * 100;
+        const ny = ((e.clientY - rect.top) / rect.height) * 100;
+        pc.x = Math.max(6, Math.min(94, nx));
+        pc.y = Math.max(8, Math.min(92, ny));
+        activeDrag.token.style.left = pc.x + '%';
+        activeDrag.token.style.top = pc.y + '%';
+      });
+
+      const endDrag = () => {
+        if (activeDrag) {
+          activeDrag = null;
+        }
+      };
+      layer.addEventListener('pointerup', endDrag);
+      layer.addEventListener('pointercancel', endDrag);
+    }
+
+    // Plan Sketch Canvas
+    let isDrawingPlan = false;
+    function resizePlanCanvas() {
+      const canvas = document.getElementById('planSketchCanvas');
+      const board = document.getElementById('gameBoard');
+      if (!canvas || !board || board.clientWidth === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = board.clientWidth * dpr;
+      canvas.height = board.clientHeight * dpr;
+      redrawStrokes(canvas, session.planStrokes);
+    }
+
+    function redrawStrokes(canvas, strokes) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      strokes.forEach(st => {
+        if (!st.points || st.points.length < 2) return;
+        ctx.strokeStyle = st.color || '#126761';
+        ctx.lineWidth = Math.max(3, w * 0.006);
+        ctx.beginPath();
+        ctx.moveTo(st.points[0].x * w, st.points[0].y * h);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(st.points[i].x * w, st.points[i].y * h);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function initCanvasDrawing(canvasId, getStrokes, getColor) {
+      const canvas = document.getElementById(canvasId);
+      let drawing = false;
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        drawing = true;
+        const strokes = getStrokes();
+        strokes.push({ color: getColor(), points: [getPos(e)] });
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const strokes = getStrokes();
+        const current = strokes[strokes.length - 1];
+        if (!current) return;
+        current.points.push(getPos(e));
+        redrawStrokes(canvas, strokes);
+      });
+      const stop = () => { drawing = false; };
+      canvas.addEventListener('pointerup', stop);
+      canvas.addEventListener('pointercancel', stop);
+    }
+
+    // =========================================================================
+    // STEP 4: SHAPE (INTERACTIVE WALL ELEVATION + GATES + MATERIALS)
+    // =========================================================================
+    function renderWallElevationBuilder() {
+      const wrap = document.getElementById('wallElevationBuilder');
+      const bayWidth = 52;
+      const startX = 14;
+      const baysSvg = session.wallBays.map((btype, idx) => {
+        const x = startX + idx * bayWidth;
+        let inner = '';
+        if (btype === 'solid') {
+          inner = `<rect x="${x}" y="22" width="${bayWidth - 3}" height="56" fill="#647069" rx="2"/>
+                   <line x1="${x + (bayWidth-3)/2}" y1="22" x2="${x + (bayWidth-3)/2}" y2="78" stroke="#E2EFEA" stroke-width="0.7" opacity="0.5"/>`;
+        } else if (btype === 'articulated') {
+          inner = `<rect x="${x}" y="26" width="${bayWidth - 15}" height="52" fill="#647069" rx="2"/>
+                   <rect x="${x + bayWidth - 15}" y="38" width="12" height="40" fill="#7BB29C" rx="1"/>
+                   <rect x="${x + 6}" y="58" width="${bayWidth - 14}" height="8" fill="#C8633B" rx="1.5"/>`;
+        } else if (btype === 'screened') {
+          let bars = '';
+          for (let b = 4; b < bayWidth - 5; b += 8) {
+            bars += `<line x1="${x + b}" y1="24" x2="${x + b}" y2="78" stroke="#1B2A34" stroke-width="2.2"/>`;
+          }
+          inner = `<rect x="${x}" y="24" width="${bayWidth - 3}" height="54" fill="#DCE5E2" rx="2"/>${bars}`;
+        } else {
+          // green
+          inner = `<rect x="${x}" y="44" width="${bayWidth - 3}" height="34" fill="#647069" rx="2"/>
+                   <circle cx="${x + 14}" cy="38" r="11" fill="#4E9A74"/>
+                   <circle cx="${x + 32}" cy="34" r="13" fill="#3B8260"/>`;
+        }
+        const lbl = lang === 'ar' ? WALL_LABELS[btype].ar : WALL_LABELS[btype].en;
+        return `
+          <g class="wall-bay cursor-pointer" data-bay="${idx}">
+            ${inner}
+            <text x="${x + (bayWidth-3)/2}" y="92" text-anchor="middle" fill="#1B2A34" font-size="8.5" font-weight="700">${lbl}</text>
+          </g>
+        `;
+      }).join('');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 340 102" class="w-full h-28 sm:h-32 rounded-xl bg-white border border-stone-200 select-none">
+          <rect x="6" y="6" width="328" height="72" fill="#E2EFEA" rx="6"/>
+          <rect x="6" y="78" width="328" height="20" fill="#F3E7D3"/>
+          ${baysSvg}
+          <!-- Human scale pins -->
+          <circle cx="48" cy="80" r="3" fill="#C8633B"/><line x1="48" y1="83" x2="48" y2="90" stroke="#C8633B" stroke-width="2.2"/>
+          <circle cx="292" cy="80" r="3" fill="#2F6E9E"/><line x1="292" y1="83" x2="292" y2="90" stroke="#2F6E9E" stroke-width="2.2"/>
+        </svg>
+      `;
+
+      wrap.querySelectorAll('.wall-bay').forEach(g => {
+        g.addEventListener('click', () => {
+          playPlaceSfx();
+          const idx = Number(g.dataset.bay);
+          const curIdx = WALL_TYPES.indexOf(session.wallBays[idx]);
+          session.wallBays[idx] = WALL_TYPES[(curIdx + 1) % WALL_TYPES.length];
+          session.wallPreset = 'mixed';
+          renderStep4();
+        });
+      });
+
+      // Summary counts
+      const counts = {};
+      session.wallBays.forEach(b => counts[b] = (counts[b] || 0) + 1);
+      const summaryText = Object.entries(counts)
+        .map(([k, v]) => `${lang === 'ar' ? WALL_LABELS[k].ar : WALL_LABELS[k].en}×${v}`)
+        .join(' · ');
+      document.getElementById('wallMixSummary').textContent = summaryText;
+    }
+
+    function renderStep4() {
+      renderWallElevationBuilder();
+
+      // Wall Presets (Slide 3)
+      const presets = [
+        { id: 'solid', ar: 'مصمت (SOLID)', en: 'SOLID', bays: ['solid','solid','solid','solid','solid','solid'], bg: '#E9EEF4' },
+        { id: 'articulated', ar: 'مشكّل (ARTICULATED)', en: 'ARTICULATED', bays: ['solid','articulated','articulated','solid','articulated','solid'], bg: '#E3F0EC' },
+        { id: 'screened', ar: 'شبكي (SCREENED)', en: 'SCREENED', bays: ['screened','screened','screened','screened','screened','screened'], bg: '#F2E9D8' }
+      ];
+      const wpGrid = document.getElementById('wallPresetsGrid');
+      wpGrid.innerHTML = presets.map(p => {
+        const active = session.wallPreset === p.id;
+        return `<button type="button" data-wpreset="${p.id}" class="py-2 px-2 rounded-2xl text-[11px] font-extrabold border-2 transition active:scale-95 ${active ? 'border-[#126761] shadow-sm' : 'border-transparent'}" style="background:${p.bg}">${lang === 'ar' ? p.ar : p.en}</button>`;
+      }).join('');
+      wpGrid.querySelectorAll('button[data-wpreset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          const pr = presets.find(x => x.id === btn.dataset.wpreset);
+          if (pr) {
+            session.wallPreset = pr.id;
+            session.wallBays = [...pr.bays];
+            renderStep4();
+          }
+        });
+      });
+
+      document.getElementById('visibilityNoteInput').value = session.visibilityNote;
+
+      // Gate Cards (Slide 4)
+      const gateSvgs = {
+        compact: `<svg viewBox="0 0 110 56" class="w-full h-12 rounded-lg bg-white border border-stone-200"><rect width="110" height="16" fill="#E2EFEA"/><rect y="16" width="110" height="5" fill="#6B756F"/><rect x="42" y="16" width="26" height="5" fill="#DF8B3B"/><rect y="21" width="110" height="24" fill="#F3E7D3"/><rect x="36" y="21" width="38" height="11" fill="#E3EFF7" stroke="#2F6E9E" stroke-width="1"/><rect y="45" width="110" height="11" fill="#B4BBC0"/></svg>`,
+        recessed: `<svg viewBox="0 0 110 56" class="w-full h-12 rounded-lg bg-white border border-stone-200"><rect width="110" height="18" fill="#E2EFEA"/><rect y="18" width="110" height="4" fill="#6B756F"/><rect x="38" y="9" width="34" height="22" fill="#7BB29C"/><rect x="38" y="9" width="34" height="5" fill="#DF8B3B"/><rect y="22" width="110" height="23" fill="#F3E7D3" opacity="0.5"/><rect y="45" width="110" height="11" fill="#B4BBC0"/></svg>`,
+        split: `<svg viewBox="0 0 110 56" class="w-full h-12 rounded-lg bg-white border border-stone-200"><rect width="110" height="16" fill="#E2EFEA"/><rect y="16" width="110" height="5" fill="#6B756F"/><rect x="22" y="16" width="18" height="5" fill="#DF8B3B"/><rect x="70" y="16" width="18" height="5" fill="#C8633B"/><rect y="21" width="110" height="24" fill="#F3E7D3"/><line x1="10" y1="34" x2="100" y2="34" stroke="#2F6E9E" stroke-width="2" stroke-dasharray="5 3"/><rect y="45" width="110" height="11" fill="#B4BBC0"/></svg>`
+      };
+      const gateGrid = document.getElementById('gateCardsGrid');
+      gateGrid.innerHTML = GATES.map(g => {
+        const active = session.gateApproach === g.id;
+        return `
+          <button type="button" data-gate="${g.id}" class="text-start p-2 rounded-2xl border-2 transition active:scale-95 ${active ? 'border-[#126761] bg-[#E3F0EC]/60 shadow-sm' : 'border-stone-200 bg-stone-50'}">
+            ${gateSvgs[g.id]}
+            <div class="text-[11px] font-extrabold text-[#126761] mt-1.5 text-center">${lang === 'ar' ? g.ar : g.en}</div>
+          </button>
+        `;
+      }).join('');
+      gateGrid.querySelectorAll('button[data-gate]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playPlaceSfx();
+          session.gateApproach = btn.dataset.gate;
+          renderStep4();
+        });
+      });
+
+      // Edge Form Chips
+      const efWrap = document.getElementById('edgeFormChips');
+      efWrap.innerHTML = EDGE_FORMS.map(ef => {
+        const active = session.edgeForms.includes(ef.id);
+        return `<button type="button" data-ef="${ef.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${active ? 'bg-[#126761] text-white border-[#126761]' : 'bg-stone-50 text-stone-700 border-stone-200'}">${lang === 'ar' ? ef.ar : ef.en}</button>`;
+      }).join('');
+      efWrap.querySelectorAll('button[data-ef]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          const id = btn.dataset.ef;
+          if (session.edgeForms.includes(id)) {
+            session.edgeForms = session.edgeForms.filter(x => x !== id);
+          } else {
+            session.edgeForms.push(id);
+          }
+          renderStep4();
+        });
+      });
+
+      // Materials Grid
+      const matGrid = document.getElementById('materialsGrid');
+      matGrid.innerHTML = MATERIALS.map(m => {
+        const active = session.materials.includes(m.id);
+        return `
+          <button type="button" data-mat="${m.id}" class="p-2 rounded-2xl border-2 flex flex-col items-center gap-1 transition active:scale-95 ${active ? 'border-[#126761] bg-[#E3F0EC]/50 shadow-sm' : 'border-stone-200 bg-white'}">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs shadow-inner" style="background:${m.color}">${m.pattern}</span>
+            <span class="text-[11px] font-bold text-[#1B2A34]">${lang === 'ar' ? m.ar : m.en}</span>
+          </button>
+        `;
+      }).join('');
+      matGrid.querySelectorAll('button[data-mat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          const id = btn.dataset.mat;
+          if (session.materials.includes(id)) {
+            session.materials = session.materials.filter(x => x !== id);
+          } else {
+            session.materials.push(id);
+          }
+          renderStep4();
+        });
+      });
+
+      document.getElementById('shapeWhyInput').value = session.shapeWhy;
+    }
+
+    // =========================================================================
+    // STEP 5: REVIEW & PERSONAL DESIGN RECORD
+    // =========================================================================
+    function resizeEdgeCanvas() {
+      const canvas = document.getElementById('edgeSketchCanvas');
+      if (!canvas || canvas.clientWidth === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      redrawStrokes(canvas, session.edgeStrokes);
+    }
+
+    function getConceptSummaryText(s) {
+      const parts = [];
+      CONCEPTS.forEach(c => {
+        const d = s.conceptDecisions[c.id];
+        if (d) {
+          const nm = lang === 'ar' ? c.nameAr.split(' (')[0] : c.id.toUpperCase();
+          parts.push(`${nm}: ${t(d)}`);
+        }
+      });
+      if (s.ownIdeaActive && s.ownIdeaText.trim()) {
+        parts.push((lang === 'ar' ? 'فكرتي: ' : 'Own idea: ') + s.ownIdeaText.trim());
+      }
+      return parts.length ? parts.join(' · ') : (lang === 'ar' ? 'لم يُحدد بعد' : 'Not selected yet');
+    }
+
+    function renderRecordSummary() {
+      document.getElementById('whatMattersInput').value = session.whatMatters;
+      document.getElementById('whatChangeInput').value = session.whatChange;
+      document.getElementById('limitsVoicesInput').value = session.limitsVoices;
+      document.getElementById('consentCheckbox').checked = session.consent;
+
+      document.getElementById('recordCodePill').textContent = session.participantCode || 'P-01';
+      const roleObj = ROLES.find(r => r.id === session.participantRole);
+      const roleStr = roleObj ? ` · ${lang === 'ar' ? roleObj.ar : roleObj.en}` : '';
+      document.getElementById('recordMetaLine').textContent = `${session.spotName}${roleStr}`;
+
+      const gateObj = GATES.find(g => g.id === session.gateApproach);
+      const matNames = session.materials.map(id => {
+        const m = MATERIALS.find(x => x.id === id);
+        return m ? (lang === 'ar' ? m.ar : m.en) : id;
+      }).join('، ');
+      const pieceSummary = session.pieces.length
+        ? session.pieces.map(p => {
+            const z = ZONE_PIECES.find(x => x.type === p.type);
+            return z ? `${z.icon} ${lang === 'ar' ? z.ar : z.en}` : p.type;
+          }).slice(0, 6).join(' · ') + (session.pieces.length > 6 ? ` (+${session.pieces.length - 6})` : '')
+        : (lang === 'ar' ? 'لا توجد قطع موضوعة بعد' : 'No pieces placed yet');
+
+      const wallCounts = {};
+      session.wallBays.forEach(b => wallCounts[b] = (wallCounts[b] || 0) + 1);
+      const wallSummary = Object.entries(wallCounts)
+        .map(([k, v]) => `${lang === 'ar' ? WALL_LABELS[k].ar : WALL_LABELS[k].en} (${v})`)
+        .join(' · ');
+
+      const cards = [
+        {
+          title: lang === 'ar' ? 'فكرة المكان (PLACE IDEA)' : 'PLACE IDEA',
+          val: getConceptSummaryText(session) + (session.conceptWhy ? `\n💬 ${session.conceptWhy}` : '')
+        },
+        {
+          title: lang === 'ar' ? 'تنظيم الأنشطة (ACTIVITY)' : 'ACTIVITY ORGANIZATION',
+          val: pieceSummary + (session.organizeNotes ? `\n📝 ${session.organizeNotes}` : '')
+        },
+        {
+          title: lang === 'ar' ? 'تصميم الحافة والسور (EDGE)' : 'EDGE DESIGN',
+          val: `${wallSummary}\n🚪 ${gateObj ? (lang === 'ar' ? gateObj.ar : gateObj.en) : '-'} · 🧱 ${matNames || '-'}`
+        },
+        {
+          title: lang === 'ar' ? 'الأولوية والتعديل (REVIEW)' : 'PRIORITY & CHANGE',
+          val: (session.whatMatters ? `⭐ ${session.whatMatters}` : (lang === 'ar' ? 'لم تُسجّل الأولوية بعد' : 'No priority recorded yet')) +
+               (session.whatChange ? `\n🔄 ${session.whatChange}` : '')
+        }
+      ];
+
+      document.getElementById('recordSummaryBody').innerHTML = cards.map(c => `
+        <div class="rounded-2xl bg-[#F6F5F0] p-3 border border-stone-200/70">
+          <div class="text-[10px] font-extrabold text-[#126761] uppercase mb-1">${c.title}</div>
+          <div class="text-xs text-[#1B2A34] whitespace-pre-line leading-relaxed">${escapeHtml(c.val)}</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // PNG RECORD CARD GENERATOR (NO EXTERNAL LIBS — PURE CANVAS)
+    // =========================================================================
+    function downloadRecordPng() {
+      const c = document.createElement('canvas');
+      c.width = 1200;
+      c.height = 850;
+      const ctx = c.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#F6F5F0';
+      ctx.fillRect(0, 0, c.width, c.height);
+      // Left Teal Spine
+      ctx.fillStyle = '#126761';
+      ctx.fillRect(0, 0, 22, c.height);
+
+      // Header
+      ctx.fillStyle = '#126761';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('POCKET DESIGN STUDIO · PERSONAL DESIGN RECORD', 48, 48);
+      ctx.fillStyle = '#1B2A34';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(`${session.participantCode}  —  ${session.spotName}`, 48, 88);
+
+      // Plan Box (Left)
+      const px = 48, py = 115, pw = 680, ph = 420;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 2;
+      ctx.fillRect(px, py, pw, ph);
+      ctx.strokeRect(px, py, pw, ph);
+
+      // Draw Base Plan inside box
+      ctx.fillStyle = '#E2EFEA';
+      ctx.fillRect(px + 10, py + 10, pw - 20, 125);
+      ctx.fillStyle = '#6B756F';
+      ctx.fillRect(px + 10, py + 135, pw - 20, 18);
+      ctx.fillStyle = '#DF8B3B';
+      ctx.fillRect(px + 385, py + 132, 115, 24);
+      ctx.fillStyle = '#F3E7D3';
+      ctx.fillRect(px + 10, py + 153, pw - 20, 165);
+      ctx.save();
+      ctx.strokeStyle = '#2F6E9E';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([16, 10]);
+      ctx.beginPath();
+      ctx.moveTo(px + 25, py + 235);
+      ctx.lineTo(px + pw - 25, py + 235);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#B4BBC0';
+      ctx.fillRect(px + 10, py + 318, pw - 20, 92);
+
+      ctx.fillStyle = '#1B2A34';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('Faculty', px + 24, py + 40);
+      ctx.fillText('Gate', px + 422, py + 122);
+      ctx.fillText('Road', px + 24, py + 352);
+
+      // Draw Plan Sketch Strokes
+      session.planStrokes.forEach(st => {
+        if (!st.points || st.points.length < 2) return;
+        ctx.strokeStyle = st.color || '#126761';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px + st.points[0].x * pw, py + st.points[0].y * ph);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(px + st.points[i].x * pw, py + st.points[i].y * ph);
+        }
+        ctx.stroke();
+      });
+
+      // Draw Placed Pieces
+      session.pieces.forEach(pc => {
+        const meta = ZONE_PIECES.find(z => z.type === pc.type) || ZONE_PIECES[0];
+        const cx = px + (pc.x / 100) * pw;
+        const cy = py + (pc.y / 100) * ph;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((pc.rot * Math.PI) / 180);
+        ctx.scale(pc.scale, pc.scale);
+        ctx.fillStyle = meta.bg;
+        ctx.beginPath();
+        ctx.roundRect(-48, -16, 96, 32, 10);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(meta.en, 0, 1);
+        ctx.restore();
+      });
+
+      // Wall Elevation Preview (Bottom Left)
+      const wx = 48, wy = 555, ww = 680, wh = 130;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.strokeRect(wx, wy, ww, wh);
+      ctx.fillStyle = '#126761';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('WALL ELEVATION MIX', wx + 16, wy + 24);
+      session.wallBays.forEach((btype, i) => {
+        const bx = wx + 20 + i * 106;
+        ctx.fillStyle = WALL_LABELS[btype].color;
+        ctx.fillRect(bx, wy + 38, 96, 56);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(WALL_LABELS[btype].en.toUpperCase(), bx + 48, wy + 70);
+        ctx.textAlign = 'left';
+      });
+
+      // Edge Sketch Box (Bottom Left 2)
+      const sx = 48, sy = 702, sw = 680, sh = 115;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(sx, sy, sw, sh);
+      ctx.strokeRect(sx, sy, sw, sh);
+      ctx.fillStyle = '#64748B';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('PARTICIPANT EDGE SKETCH', sx + 16, sy + 20);
+      session.edgeStrokes.forEach(st => {
+        if (!st.points || st.points.length < 2) return;
+        ctx.strokeStyle = '#1B2A34';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(sx + st.points[0].x * sw, sy + st.points[0].y * sh);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(sx + st.points[i].x * sw, sy + st.points[i].y * sh);
+        }
+        ctx.stroke();
+      });
+
+      // Right Column Notes (Slide 6 Layout)
+      const rx = 755, ry = 115, rw = 405, rh = 702;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      const blocks = [
+        ['PLACE IDEA', getConceptSummaryText(session), session.conceptWhy],
+        ['ACTIVITY ORGANIZATION', `${session.pieces.length} zones placed`, session.organizeNotes],
+        ['EDGE DESIGN', `Gate: ${session.gateApproach.toUpperCase()} · Materials: ${session.materials.join(', ')}`, session.visibilityNote || session.shapeWhy],
+        ['WHAT MATTERS MOST', session.whatMatters || '-', session.whatChange],
+        ['LIMITS + OTHER VOICES', session.limitsVoices || '-', session.consent ? 'Consent: YES (Anonymous)' : 'Consent: Pending']
+      ];
+
+      let curY = ry + 34;
+      blocks.forEach(([heading, line1, line2]) => {
+        ctx.fillStyle = '#126761';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(heading, rx + 20, curY);
+        curY += 22;
+        ctx.fillStyle = '#1B2A34';
+        ctx.font = '14px sans-serif';
+        ctx.fillText(String(line1 || '-').slice(0, 52), rx + 20, curY);
+        curY += 22;
+        if (line2) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '13px sans-serif';
+          ctx.fillText(String(line2).slice(0, 56), rx + 20, curY);
+          curY += 22;
+        }
+        curY += 32;
+      });
+
+      const link = document.createElement('a');
+      link.download = `${session.participantCode || 'participant'}_design_record.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      playSuccessSfx();
+      showToast(t('toastPng'));
+    }
+
+    // =========================================================================
+    // STEP 6: COMPARE TAB
+    // =========================================================================
+    function renderCompareTab() {
+      const analyticsWrap = document.getElementById('compareAnalytics');
+      const listWrap = document.getElementById('sessionsListWrap');
+
+      document.getElementById('synthConflicts').value = synthesisNotes.conflicts;
+      document.getElementById('synthEvidence').value = synthesisNotes.evidence;
+      document.getElementById('synthFeasibility').value = synthesisNotes.feasibility;
+
+      if (savedSessions.length === 0) {
+        analyticsWrap.innerHTML = `<div class="rounded-2xl bg-stone-50 border border-dashed border-stone-300 p-5 text-center text-xs text-stone-500 leading-relaxed">${t('emptyCompare')}</div>`;
+        listWrap.innerHTML = '';
+        return;
+      }
+
+      // Compute frequencies across saved sessions
+      const total = savedSessions.length;
+      const conceptCounts = { spine: 0, pockets: 0, hub: 0, own: 0 };
+      const gateCounts = { compact: 0, recessed: 0, split: 0 };
+      const matCounts = {};
+
+      savedSessions.forEach(s => {
+        if (s.conceptDecisions.spine === 'keep' || s.conceptDecisions.spine === 'remix') conceptCounts.spine++;
+        if (s.conceptDecisions.pockets === 'keep' || s.conceptDecisions.pockets === 'remix') conceptCounts.pockets++;
+        if (s.conceptDecisions.hub === 'keep' || s.conceptDecisions.hub === 'remix') conceptCounts.hub++;
+        if (s.ownIdeaActive) conceptCounts.own++;
+        if (gateCounts[s.gateApproach] !== undefined) gateCounts[s.gateApproach]++;
+        (s.materials || []).forEach(m => matCounts[m] = (matCounts[m] || 0) + 1);
+      });
+
+      const barRow = (label, count, color) => {
+        const pct = Math.round((count / total) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span>${label}</span>
+              <span class="text-stone-500">${count}/${total} (${pct}%)</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-stone-100 overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${color}"></div>
+            </div>
+          </div>
+        `;
+      };
+
+      analyticsWrap.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-[#F6F5F0] p-3.5 border border-stone-200/70 space-y-2">
+            <div class="text-xs font-extrabold text-[#126761]">${lang === 'ar' ? 'أنماط الأفكار المفضلة (Keep/Remix)' : 'Preferred Concepts (Keep/Remix)'}</div>
+            ${barRow(lang === 'ar' ? 'مسار متصل (Spine)' : 'Spine', conceptCounts.spine, '#2F6E9E')}
+            ${barRow(lang === 'ar' ? 'جيوب اجتماعية (Pockets)' : 'Pockets', conceptCounts.pockets, '#126761')}
+            ${barRow(lang === 'ar' ? 'ساحة مدخل (Threshold Hub)' : 'Threshold Hub', conceptCounts.hub, '#DF8B3B')}
+            ${barRow(lang === 'ar' ? 'فكرة خاصة (Own Idea)' : 'Own Idea', conceptCounts.own, '#8B4F9E')}
+          </div>
+          <div class="rounded-2xl bg-[#F6F5F0] p-3.5 border border-stone-200/70 space-y-2">
+            <div class="text-xs font-extrabold text-[#126761]">${lang === 'ar' ? 'تفضيلات البوابة (Gate Experience)' : 'Gate Approach Preferences'}</div>
+            ${barRow(lang === 'ar' ? 'مدمج (Compact)' : 'Compact', gateCounts.compact, '#53626B')}
+            ${barRow(lang === 'ar' ? 'غاطس / مرتد (Recessed)' : 'Recessed', gateCounts.recessed, '#126761')}
+            ${barRow(lang === 'ar' ? 'منقسم (Split Approach)' : 'Split Approach', gateCounts.split, '#C8633B')}
+          </div>
+        </div>
+      `;
+
+      // Individual Session Cards (Separate Views!)
+      listWrap.innerHTML = savedSessions.map(s => {
+        const gateObj = GATES.find(g => g.id === s.gateApproach);
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-[#126761] text-white text-xs font-extrabold">${escapeHtml(s.participantCode)}</span>
+                <span class="text-xs font-bold text-stone-700">${escapeHtml(s.spotName)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-load-session="${s.id}" class="px-2.5 py-1 rounded-lg bg-[#E3F0EC] text-[#126761] text-[11px] font-bold">${lang === 'ar' ? 'فتح' : 'Open'}</button>
+                <button type="button" data-del-session="${s.id}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">✕</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="bg-stone-50 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-stone-400">${lang === 'ar' ? 'الفكرة' : 'CONCEPT'}</div>
+                <div class="font-bold text-[#1B2A34] mt-0.5">${escapeHtml(getConceptSummaryText(s))}</div>
+              </div>
+              <div class="bg-stone-50 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-stone-400">${lang === 'ar' ? 'السور والبوابة' : 'WALL & GATE'}</div>
+                <div class="font-bold text-[#1B2A34] mt-0.5">${gateObj ? (lang === 'ar' ? gateObj.ar : gateObj.en) : '-'} · ${s.pieces.length} ${lang === 'ar' ? 'قطع' : 'zones'}</div>
+              </div>
+              <div class="bg-stone-50 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-stone-400">${lang === 'ar' ? 'الأولوية القصوى' : 'WHAT MATTERS MOST'}</div>
+                <div class="font-semibold text-[#1B2A34] mt-0.5">${escapeHtml(s.whatMatters || '-')}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listWrap.querySelectorAll('button[data-load-session]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = savedSessions.find(x => x.id === btn.dataset.loadSession);
+          if (found) {
+            session = JSON.parse(JSON.stringify(found));
+            playTapSfx();
+            goToStep(5);
+          }
+        });
+      });
+      listWrap.querySelectorAll('button[data-del-session]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          savedSessions = savedSessions.filter(x => x.id !== btn.dataset.delSession);
+          saveToStorage();
+          renderCompareTab();
+          renderStep1();
+        });
+      });
+    }
+
+    function loadDemoSessions() {
+      const demo1 = {
+        ...createBlankSession(savedSessions.length + 1),
+        participantRole: 'student',
+        conceptDecisions: { spine: 'reject', pockets: 'keep', hub: 'remix' },
+        conceptWhy: lang === 'ar' ? 'الجيوب المظللة بتدي مساحة للطلاب يستنوا فيها بأمان بعيد عن زحمة الشارع' : 'Shaded pockets give students safe waiting spots off the busy road.',
+        pieces: [
+          { id: 'd1', type: 'shade', x: 32, y: 48, scale: 1, rot: 0 },
+          { id: 'd2', type: 'waiting', x: 64, y: 45, scale: 1, rot: 0 },
+          { id: 'd3', type: 'buffer', x: 48, y: 70, scale: 1, rot: 0 },
+          { id: 'd4', type: 'social', x: 24, y: 55, scale: 1, rot: 0 }
+        ],
+        organizeNotes: lang === 'ar' ? 'الانتظار قريب من البوابة، وعازل نباتي يفصل عن الشارع' : 'Waiting near gate, planted buffer separating from road.',
+        wallBays: ['articulated', 'articulated', 'screened', 'screened', 'green', 'solid'],
+        gateApproach: 'recessed',
+        materials: ['stone', 'wood', 'greenery'],
+        whatMatters: lang === 'ar' ? 'الظل والجلوس المريح مع إظهار هوية الكلية الفنية' : 'Shade, comfortable seating, and showing Fine Arts identity.'
+      };
+      const demo2 = {
+        ...createBlankSession(savedSessions.length + 2),
+        participantRole: 'resident',
+        conceptDecisions: { spine: 'keep', pockets: 'reject', hub: '' },
+        conceptWhy: lang === 'ar' ? 'المهم الرصيف يكون سالك وواضح للمشاة بدون تجمعات تعطل المرور' : 'Keep the sidewalk clear and continuous for pedestrians without crowding.',
+        pieces: [
+          { id: 'd5', type: 'walking', x: 50, y: 58, scale: 1.25, rot: 0 },
+          { id: 'd6', type: 'shade', x: 28, y: 44, scale: 1, rot: 0 },
+          { id: 'd7', type: 'buffer', x: 74, y: 68, scale: 1, rot: 0 }
+        ],
+        organizeNotes: lang === 'ar' ? 'إبعاد التجمع عن الرصيف الضيق والحفاظ على مسار مشي مستمر' : 'Keep gatherings off the narrow sidewalk to maintain continuous walking.',
+        wallBays: ['solid', 'solid', 'screened', 'screened', 'solid', 'solid'],
+        gateApproach: 'compact',
+        materials: ['stone', 'metal'],
+        whatMatters: lang === 'ar' ? 'الهدوء وسهولة المشي والأمان المروري' : 'Quietness, smooth walking flow, and traffic safety.'
+      };
+      savedSessions.push(demo1, demo2);
+      saveToStorage();
+      playSuccessSfx();
+      showToast(t('toastDemo'));
+      renderStep1();
+      renderCompareTab();
+    }
+
+    // =========================================================================
+    // MASTER RENDER & EVENT BINDING
+    // =========================================================================
+    function renderAll() {
+      renderStepTabs();
+      updateBottomNav();
+      updateRoleTip();
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderStep4();
+      if (currentStep === 5) renderRecordSummary();
+      if (currentStep === 6) renderCompareTab();
+    }
+
+    function initEvents() {
+      // Language Toggle
+      document.getElementById('langBtn').addEventListener('click', () => {
+        playTapSfx();
+        lang = lang === 'ar' ? 'en' : 'ar';
+        saveToStorage();
+        applyLanguage();
+      });
+
+      // Sound Toggle
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playTapSfx();
+      });
+
+      // Timer Toggle
+      document.getElementById('timerBtn').addEventListener('click', () => {
+        playTapSfx();
+        timerRunning = !timerRunning;
+        const dot = document.getElementById('timerDot');
+        if (timerRunning) {
+          dot.classList.remove('bg-stone-300');
+          dot.classList.add('bg-emerald-500', 'animate-pulse');
+          clearInterval(timerInterval);
+          timerInterval = setInterval(() => {
+            timerSeconds++;
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('timerText').textContent = `${m}:${s}`;
+          }, 1000);
+        } else {
+          dot.classList.add('bg-stone-300');
+          dot.classList.remove('bg-emerald-500', 'animate-pulse');
+          clearInterval(timerInterval);
+        }
+      });
+
+      // Dismiss Role Tip
+      document.getElementById('dismissTipBtn').addEventListener('click', () => {
+        document.getElementById('roleTipBar').classList.add('hidden');
+      });
+
+      // Step 1 Inputs
+      document.getElementById('spotNameInput').addEventListener('input', e => session.spotName = e.target.value);
+      document.getElementById('participantCodeInput').addEventListener('input', e => session.participantCode = e.target.value);
+      document.getElementById('nextCodeBtn').addEventListener('click', () => {
+        playTapSfx();
+        session.participantCode = 'P-' + String(savedSessions.length + 1).padStart(2, '0');
+        document.getElementById('participantCodeInput').value = session.participantCode;
+      });
+      document.querySelectorAll('.plan-choice-btn[data-plan="edge"], .plan-choice-btn[data-plan="campus"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTapSfx();
+          session.basePlan = btn.dataset.plan;
+          renderStep1();
+        });
+      });
+      document.getElementById('customPlanUpload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          session.customPlanDataUrl = reader.result;
+          session.basePlan = 'custom';
+          renderStep1();
+          showToast(t('toastUploaded'));
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('startGameBtn').addEventListener('click', () => {
+        playSuccessSfx();
+        if (!timerRunning) document.getElementById('timerBtn').click();
+        goToStep(2);
+      });
+
+      // Step 2 Inputs
+      document.getElementById('toggleOwnIdeaBtn').addEventListener('click', () => {
+        playTapSfx();
+        session.ownIdeaActive = !session.ownIdeaActive;
+        renderStep2();
+      });
+      document.getElementById('ownIdeaInput').addEventListener('input', e => {
+        session.ownIdeaText = e.target.value;
+        if (e.target.value.trim() && !session.ownIdeaActive) {
+          session.ownIdeaActive = true;
+          renderStep2();
+        }
+      });
+      document.getElementById('conceptWhyInput').addEventListener('input', e => session.conceptWhy = e.target.value);
+
+      // Step 3 Controls
+      document.getElementById('modePiecesBtn').addEventListener('click', () => {
+        playTapSfx();
+        boardMode = 'pieces';
+        updateBoardModeUI();
+      });
+      document.getElementById('modeDrawBtn').addEventListener('click', () => {
+        playTapSfx();
+        boardMode = 'draw';
+        updateBoardModeUI();
+      });
+      document.getElementById('undoPlanDrawBtn').addEventListener('click', () => {
+        playTapSfx();
+        session.planStrokes.pop();
+        redrawStrokes(document.getElementById('planSketchCanvas'), session.planStrokes);
+      });
+      document.getElementById('clearPlanDrawBtn').addEventListener('click', () => {
+        playTapSfx();
+        session.planStrokes = [];
+        redrawStrokes(document.getElementById('planSketchCanvas'), session.planStrokes);
+      });
+      document.getElementById('clearBoardBtn').addEventListener('click', () => {
+        playTapSfx();
+        session.pieces = [];
+        selectedPieceId = null;
+        renderPlacedPieces();
+      });
+      document.getElementById('pieceSmallerBtn').addEventListener('click', () => {
+        const pc = session.pieces.find(p => p.id === selectedPieceId);
+        if (pc) { pc.scale = Math.max(0.75, +(pc.scale - 0.15).toFixed(2)); renderPlacedPieces(); playTapSfx(); }
+      });
+      document.getElementById('pieceLargerBtn').addEventListener('click', () => {
+        const pc = session.pieces.find(p => p.id === selectedPieceId);
+        if (pc) { pc.scale = Math.min(1.5, +(pc.scale + 0.15).toFixed(2)); renderPlacedPieces(); playTapSfx(); }
+      });
+      document.getElementById('pieceRotateBtn').addEventListener('click', () => {
+        const pc = session.pieces.find(p => p.id === selectedPieceId);
+        if (pc) { pc.rot = (pc.rot + 45) % 360; renderPlacedPieces(); playTapSfx(); }
+      });
+      document.getElementById('pieceDeleteBtn').addEventListener('click', () => {
+        session.pieces = session.pieces.filter(p => p.id !== selectedPieceId);
+        selectedPieceId = null;
+        renderPlacedPieces();
+        playTapSfx();
+      });
+      document.getElementById('organizeNotesInput').addEventListener('input', e => session.organizeNotes = e.target.value);
+
+      // Step 4 Inputs
+      document.getElementById('visibilityNoteInput').addEventListener('input', e => session.visibilityNote = e.target.value);
+      document.getElementById('shapeWhyInput').addEventListener('input', e => session.shapeWhy = e.target.value);
+
+      // Step 5 Inputs & Actions
+      document.getElementById('whatMattersInput').addEventListener('input', e => { session.whatMatters = e.target.value; renderRecordSummary(); });
+      document.getElementById('whatChangeInput').addEventListener('input', e => { session.whatChange = e.target.value; renderRecordSummary(); });
+      document.getElementById('limitsVoicesInput').addEventListener('input', e => { session.limitsVoices = e.target.value; renderRecordSummary(); });
+      document.getElementById('consentCheckbox').addEventListener('change', e => { session.consent = e.target.checked; });
+      document.getElementById('undoEdgeSketchBtn').addEventListener('click', () => {
+        playTapSfx();
+        session.edgeStrokes.pop();
+        redrawStrokes(document.getElementById('edgeSketchCanvas'), session.edgeStrokes);
+      });
+      document.getElementById('clearEdgeSketchBtn').addEventListener('click', () => {
+        playTapSfx();
+        session.edgeStrokes = [];
+        redrawStrokes(document.getElementById('edgeSketchCanvas'), session.edgeStrokes);
+      });
+
+      document.getElementById('saveSessionBtn').addEventListener('click', () => {
+        const existingIdx = savedSessions.findIndex(x => x.id === session.id);
+        const snapshot = JSON.parse(JSON.stringify(session));
+        snapshot.timestamp = new Date().toISOString();
+        if (existingIdx >= 0) {
+          savedSessions[existingIdx] = snapshot;
+        } else {
+          savedSessions.push(snapshot);
+        }
+        saveToStorage();
+        playSuccessSfx();
+        showToast(t('toastSaved'));
+        renderStep1();
+        goToStep(6);
+      });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', downloadRecordPng);
+
+      document.getElementById('newParticipantBtn').addEventListener('click', () => {
+        playTapSfx();
+        const keepSpot = session.spotName;
+        const keepPlan = session.basePlan;
+        const keepCustom = session.customPlanDataUrl;
+        session = createBlankSession(savedSessions.length + 1);
+        session.spotName = keepSpot;
+        session.basePlan = keepPlan;
+        session.customPlanDataUrl = keepCustom;
+        timerSeconds = 0;
+        document.getElementById('timerText').textContent = '00:00';
+        showToast(t('toastNew'));
+        renderAll();
+        goToStep(1);
+      });
+
+      // Step 6 Controls
+      document.getElementById('loadDemoBtn').addEventListener('click', loadDemoSessions);
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ savedSessions, synthesisNotes }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'participatory_sessions.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        playSuccessSfx();
+        showToast(t('toastExport'));
+      });
+      document.getElementById('synthConflicts').addEventListener('input', e => { synthesisNotes.conflicts = e.target.value; saveToStorage(); });
+      document.getElementById('synthEvidence').addEventListener('input', e => { synthesisNotes.evidence = e.target.value; saveToStorage(); });
+      document.getElementById('synthFeasibility').addEventListener('input', e => { synthesisNotes.feasibility = e.target.value; saveToStorage(); });
+      document.getElementById('clearAllSessionsBtn').addEventListener('click', () => {
+        openConfirmModal(
+          lang === 'ar' ? 'مسح جميع الجلسات؟' : 'Clear all saved sessions?',
+          lang === 'ar' ? 'سيتم حذف كل استجابات المشاركين المحفوظة على هذا الجهاز.' : 'All saved participant responses on this device will be removed.',
+          () => {
+            savedSessions = [];
+            saveToStorage();
+            renderStep1();
+            renderCompareTab();
+            playTapSfx();
+          }
+        );
+      });
+
+      // Bottom Nav
+      document.getElementById('prevStepBtn').addEventListener('click', () => {
+        if (currentStep > 1) { playTapSfx(); goToStep(currentStep - 1); }
+      });
+      document.getElementById('nextStepBtn').addEventListener('click', () => {
+        playTapSfx();
+        if (currentStep < 6) {
+          goToStep(currentStep + 1);
+        } else {
+          document.getElementById('newParticipantBtn').click();
+        }
+      });
+
+      // Confirm Modal Buttons
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirmModal();
+      });
+
+      // Resize Handler
+      window.addEventListener('resize', () => {
+        if (currentStep === 3) resizePlanCanvas();
+        if (currentStep === 5) resizeEdgeCanvas();
+      });
+
+      initBoardDragging();
+      initCanvasDrawing('planSketchCanvas', () => session.planStrokes, () => currentDrawColor);
+      initCanvasDrawing('edgeSketchCanvas', () => session.edgeStrokes, () => '#1B2A34');
+    }
+
+    // Boot
+    window.onload = () => {
+      loadFromStorage();
+      initEvents();
+      applyLanguage();
+      goToStep(1);
+    };
+  </script>
+</body>
+</html>
